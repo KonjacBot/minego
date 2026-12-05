@@ -7,5 +7,6 @@
 data/lang(只有 en-us 與 zh-tw)、net(含 CFB8、packet)、yggdrasil/user、internal/generateutils。
 
 與原版不同的地方:
+- level/block 的狀態編號改查 states.go 的表(generator/states 由 block_states.nbt 與 blocks.go 產生),不再啟動時用反射解 nbt;ToStateID 換成 StateOf / StateOfOrZero。
 - level/chunk.go 拿掉 save 套件的轉換(ChunkFromSave、ChunkToSave),minego 不讀寫存檔。
 - 不收各套件的 generator 子目錄、net/queue、其餘語言檔。data/inventory、data/registryid、data/sound、save 與 save/region 是桌面端(konjac-bot)要的,原樣收進來(save 的測試與 testdata 沒帶)。
