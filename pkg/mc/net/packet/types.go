@@ -517,7 +517,17 @@ func (n NBTField) WriteTo(w io.Writer) (int64, error) {
 	return cw.n, err
 }
 
+// lenReader 是剩餘長度已知的記憶體讀取器(封包欄位都是 *bytes.Reader)。
+type lenReader interface {
+	io.Reader
+	io.ByteReader
+	Len() int
+}
+
 func (n NBTField) ReadFrom(r io.Reader) (int64, error) {
+	if lr, ok := r.(lenReader); ok {
+		return n.readFromMemory(lr)
+	}
 	// LimitReader is used to count reader length
 	cr := countingReader{r: r}
 	dec := nbt.NewDecoder(&cr)
@@ -533,6 +543,35 @@ func (n NBTField) ReadFrom(r io.Reader) (int64, error) {
 		err = nil
 	}
 	return cr.n, nil
+}
+
+// readFromMemory 與 ReadFrom 行為相同,但從記憶體讀取器直接解:位元組數用 Len 的差算,
+// 目標自己會解(nbt.RawMessage、chat.Message 這類 Unmarshaler)時不經過 Decoder 與反射。
+func (n NBTField) readFromMemory(lr lenReader) (int64, error) {
+	before := lr.Len()
+	consumed := func() int64 { return int64(before - lr.Len()) }
+	if u, ok := n.V.(nbt.Unmarshaler); ok {
+		tt, err := lr.ReadByte()
+		if err != nil {
+			return consumed(), fmt.Errorf("nbt: %w", err)
+		}
+		if err := u.UnmarshalNBT(tt, lr); err != nil {
+			if errors.Is(err, nbt.ErrEND) {
+				return consumed(), nil
+			}
+			return consumed(), fmt.Errorf("nbt: fail to decode tag %q: %w", "", err)
+		}
+		return consumed(), nil
+	}
+	dec := nbt.NewDecoder(lr)
+	dec.NetworkFormat(true)
+	if n.DisallowUnknownFields {
+		dec.DisallowUnknownFields()
+	}
+	if _, err := dec.Decode(n.V); err != nil && !errors.Is(err, nbt.ErrEND) {
+		return consumed(), err
+	}
+	return consumed(), nil
 }
 
 // countingWriter is a wrapper of io.Writer to externally count written bytes

@@ -45,97 +45,181 @@ func (m Message) MarshalNBT(w io.Writer) error {
 	return err
 }
 
+// UnmarshalNBT 走 nbt.Reader,不經過反射;封包欄位是記憶體讀取器時連位元組都不複製。
 func (m *Message) UnmarshalNBT(tagType byte, r nbt.DecoderReader) error {
-	// Re-combine the tagType into the reader, and create a nbt decoder
-	tagReader := bytes.NewReader([]byte{tagType})
-	decoder := nbt.NewDecoder(io.MultiReader(tagReader, r))
-	decoder.NetworkFormat(true) // TagType directlly followed the body
-
 	switch tagType {
-	case nbt.TagString:
-		_, err := decoder.Decode(&m.Text)
-		return err
-	case nbt.TagCompound:
-		_, err := decoder.Decode((*rawMsgStruct)(m))
-		return err
-	case nbt.TagList:
-		_, err := decoder.Decode(&m.Extra)
-		return err
+	case nbt.TagString, nbt.TagCompound, nbt.TagList:
+		return nbt.DecodeWith(tagType, r, m.DecodeNBT)
 	default:
 		return errors.New("unknown chat message type: '" + strconv.FormatUint(uint64(tagType), 16) + "'")
 	}
 }
 
-func (t *TranslateArgs) UnmarshalNBT(tagType byte, r nbt.DecoderReader) error {
-	tagPrefix := []byte{tagType}
-	var listType byte
-	if tagType == nbt.TagList {
-		var err error
-		listType, err = r.ReadByte()
-		if err != nil {
-			return err
-		}
-		tagPrefix = append(tagPrefix, listType)
-	}
-	tagReader := bytes.NewReader(tagPrefix)
-	decoder := nbt.NewDecoder(io.MultiReader(tagReader, r))
-	decoder.NetworkFormat(true) // TagType directlly followed the body
-
-	switch tagType {
+// DecodeNBT 讀聊天元件:純字串、複合標籤、或(第一個元素當本文、其餘當 extra 之外的)元件清單的原樣欄位。
+// 欄位與反射版(rawMsgStruct)逐一對應;很少見的 hoverEvent、hover_event 交給反射,
+// 其餘欄位直接讀。
+func (m *Message) DecodeNBT(r *nbt.Reader) error {
+	switch r.Type() {
+	case nbt.TagString:
+		m.Text = r.String()
 	case nbt.TagList:
-		// In 26.2, a translation argument can be a primitive (number, boolean,
-		// or string) or a component. NBT lists are homogeneous, so inspect the
-		// element type before deciding whether to decode the values as Message.
-		if listType == nbt.TagList || listType == nbt.TagCompound {
-			var value []Message
-			if _, err := decoder.Decode(&value); err != nil {
-				return err
+		return m.decodeExtra(r)
+	case nbt.TagCompound:
+		for f := range r.Fields() {
+			switch {
+			case f.Is("text"):
+				m.Text = r.String()
+			case f.Is("bold"):
+				m.Bold = r.Bool()
+			case f.Is("italic"):
+				m.Italic = r.Bool()
+			case f.Is("underlined"):
+				m.UnderLined = r.Bool()
+			case f.Is("strikethrough"):
+				m.StrikeThrough = r.Bool()
+			case f.Is("obfuscated"):
+				m.Obfuscated = r.Bool()
+			case f.Is("font"):
+				m.Font = r.String()
+			case f.Is("color"):
+				m.Color = r.String()
+			case f.Is("insertion"):
+				m.Insertion = r.String()
+			case f.Is("translate"):
+				m.Translate = r.String()
+			case f.Is("clickEvent"):
+				if f.Type != nbt.TagCompound {
+					return errors.New("clickEvent is not a compound")
+				}
+				m.ClickEvent = new(ClickEvent)
+				for g := range r.Fields() {
+					switch {
+					case g.Is("action"):
+						m.ClickEvent.Action = r.String()
+					case g.Is("value"):
+						m.ClickEvent.Value = r.String()
+					}
+				}
+			case f.Is("click_event"):
+				if f.Type != nbt.TagCompound {
+					return errors.New("click_event is not a compound")
+				}
+				m.Click = new(Click)
+				for g := range r.Fields() {
+					switch {
+					case g.Is("action"):
+						m.Click.Action = r.String()
+					case g.Is("command"):
+						m.Click.Command = r.String()
+					case g.Is("url"):
+						m.Click.URL = r.String()
+					case g.Is("value"):
+						m.Click.Value = r.String()
+					case g.Is("page"):
+						m.Click.Page = r.Int()
+					}
+				}
+			case f.Is("hoverEvent"):
+				if f.Type != nbt.TagCompound {
+					return errors.New("hoverEvent is not a compound")
+				}
+				m.HoverEvent = new(HoverEvent)
+				if err := r.Raw().Unmarshal(m.HoverEvent); err != nil {
+					return err
+				}
+			case f.Is("hover_event"):
+				if f.Type != nbt.TagCompound {
+					return errors.New("hover_event is not a compound")
+				}
+				m.Hover = new(Hover)
+				if err := r.Raw().Unmarshal(m.Hover); err != nil {
+					return err
+				}
+			case f.Is("with"):
+				m.With = nil
+				if err := m.With.DecodeNBT(r); err != nil {
+					return err
+				}
+			case f.Is("extra"):
+				if err := m.decodeExtra(r); err != nil {
+					return err
+				}
 			}
-			for _, v := range value {
-				*t = append(*t, v)
-			}
-			return nil
 		}
-		switch listType {
-		case nbt.TagEnd, nbt.TagByte, nbt.TagShort, nbt.TagInt, nbt.TagLong, nbt.TagFloat, nbt.TagDouble, nbt.TagString:
-		default:
-			return errors.New("unknown translation arg list type: '" + strconv.FormatUint(uint64(listType), 16) + "'")
-		}
-
-		var value []any
-		if _, err := decoder.Decode(&value); err != nil {
-			return err
-		}
-		*t = append(*t, value...)
-		return nil
-	case nbt.TagByteArray:
-		var value []int8
-		if _, err := decoder.Decode(&value); err != nil {
-			return err
-		}
-		for _, v := range value {
-			*t = append(*t, strconv.FormatInt(int64(v), 10))
-		}
-		return nil
-	case nbt.TagIntArray:
-		var value []int32
-		if _, err := decoder.Decode(&value); err != nil {
-			return err
-		}
-		for _, v := range value {
-			*t = append(*t, strconv.FormatInt(int64(v), 10))
-		}
-		return nil
-	case nbt.TagLongArray:
-		var value []int64
-		if _, err := decoder.Decode(&value); err != nil {
-			return err
-		}
-		for _, v := range value {
-			*t = append(*t, strconv.FormatInt(int64(v), 10))
-		}
-		return nil
 	default:
-		return errors.New("unknown translation args type: '" + strconv.FormatUint(uint64(tagType), 16) + "'")
+		return errors.New("unknown chat message type: '" + strconv.FormatUint(uint64(r.Type()), 16) + "'")
 	}
+	return r.Err()
+}
+
+// decodeExtra 讀一個元件清單進 m.Extra。
+func (m *Message) decodeExtra(r *nbt.Reader) error {
+	n, _, elems := r.List()
+	m.Extra = make([]Message, n)
+	for i := range elems {
+		if err := m.Extra[i].DecodeNBT(r); err != nil {
+			return err
+		}
+	}
+	return r.Err()
+}
+
+func (t *TranslateArgs) UnmarshalNBT(tagType byte, r nbt.DecoderReader) error {
+	return nbt.DecodeWith(tagType, r, t.DecodeNBT)
+}
+
+// DecodeNBT 讀翻譯參數:元件清單、原始型別清單(1.26 起參數可以是數字、布林或字串),
+// 或數字陣列(轉成十進位字串)。
+func (t *TranslateArgs) DecodeNBT(r *nbt.Reader) error {
+	switch r.Type() {
+	case nbt.TagList:
+		n, elem, elems := r.List()
+		switch elem {
+		case nbt.TagList, nbt.TagCompound:
+			for range elems {
+				var m Message
+				if err := m.DecodeNBT(r); err != nil {
+					return err
+				}
+				*t = append(*t, m)
+			}
+		case nbt.TagEnd, nbt.TagByte, nbt.TagShort, nbt.TagInt, nbt.TagLong, nbt.TagFloat, nbt.TagDouble, nbt.TagString:
+			for range elems {
+				switch elem {
+				case nbt.TagByte:
+					*t = append(*t, r.Byte())
+				case nbt.TagShort:
+					*t = append(*t, r.Short())
+				case nbt.TagInt:
+					*t = append(*t, r.Int())
+				case nbt.TagLong:
+					*t = append(*t, r.Long())
+				case nbt.TagFloat:
+					*t = append(*t, r.Float())
+				case nbt.TagDouble:
+					*t = append(*t, r.Double())
+				case nbt.TagString:
+					*t = append(*t, r.String())
+				}
+			}
+		default:
+			return errors.New("unknown translation arg list type: '" + strconv.FormatUint(uint64(elem), 16) + "'")
+		}
+		_ = n
+	case nbt.TagByteArray:
+		for _, v := range r.ByteArray() {
+			*t = append(*t, strconv.FormatInt(int64(int8(v)), 10))
+		}
+	case nbt.TagIntArray:
+		for _, v := range r.IntArray(nil) {
+			*t = append(*t, strconv.FormatInt(int64(v), 10))
+		}
+	case nbt.TagLongArray:
+		for _, v := range r.LongArray(nil) {
+			*t = append(*t, strconv.FormatInt(v, 10))
+		}
+	default:
+		return errors.New("unknown translation args type: '" + strconv.FormatUint(uint64(r.Type()), 16) + "'")
+	}
+	return r.Err()
 }
