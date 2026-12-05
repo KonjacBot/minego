@@ -5,6 +5,7 @@ import (
 
 	"github.com/KonjacBot/minego/v2/pkg/mc/chat"
 	pk "github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
+	"github.com/KonjacBot/minego/v2/pkg/mc/wire"
 )
 
 //codec:gen
@@ -22,47 +23,60 @@ type MapColorPatch struct {
 	Data    []pk.UnsignedByte
 }
 
-func (c *MapColorPatch) ReadFrom(r io.Reader) (n int64, err error) {
-	t, err := (*pk.UnsignedByte)(&c.Columns).ReadFrom(r)
-	n += t
-	if err != nil {
-		return n, err
+// Decode reads the patch: nothing but a zero column count when the update
+// carries no colors.
+func (c *MapColorPatch) Decode(r *wire.Reader) {
+	c.Columns = r.Uint8()
+	if c.Columns == 0 {
+		return
 	}
-	if c.Columns <= 0 {
-		return n, nil
+	c.Rows, c.X, c.Z = r.Uint8(), r.Uint8(), r.Uint8()
+	n := r.Count(1)
+	if n == 0 {
+		c.Data = nil
+		return
 	}
-	for _, field := range []*uint8{&c.Rows, &c.X, &c.Z} {
-		t, err = (*pk.UnsignedByte)(field).ReadFrom(r)
-		n += t
-		if err != nil {
-			return n, err
-		}
+	c.Data = make([]pk.UnsignedByte, n)
+	for i, b := range r.Bytes(n) {
+		c.Data[i] = pk.UnsignedByte(b)
 	}
-	t, err = pk.Array(&c.Data).ReadFrom(r)
-	n += t
-	return n, err
 }
 
-func (c MapColorPatch) WriteTo(w io.Writer) (n int64, err error) {
-	t, err := pk.UnsignedByte(c.Columns).WriteTo(w)
-	n += t
-	if err != nil {
-		return n, err
+// Encode writes the patch.
+func (c MapColorPatch) Encode(w *wire.Writer) {
+	w.Uint8(c.Columns)
+	if c.Columns == 0 {
+		return
 	}
-	if c.Columns <= 0 {
-		return n, nil
+	w.Uint8(c.Rows)
+	w.Uint8(c.X)
+	w.Uint8(c.Z)
+	w.VarInt(int32(len(c.Data)))
+	for _, b := range c.Data {
+		w.Uint8(uint8(b))
 	}
-	for _, value := range []uint8{c.Rows, c.X, c.Z} {
-		t, err = pk.UnsignedByte(value).WriteTo(w)
-		n += t
-		if err != nil {
-			return n, err
-		}
-	}
-	t, err = pk.Array(&c.Data).WriteTo(w)
-	n += t
-	return n, err
 }
+
+// Len is the encoded size.
+func (c MapColorPatch) Len() int {
+	if c.Columns == 0 {
+		return 1
+	}
+	return 4 + wire.VarIntLen(int32(len(c.Data))) + len(c.Data)
+}
+
+// Skip advances over the patch.
+func (*MapColorPatch) Skip(r *wire.Reader) {
+	if r.Uint8() == 0 {
+		return
+	}
+	r.Skip(3)
+	r.SkipString()
+}
+
+func (c *MapColorPatch) ReadFrom(r io.Reader) (int64, error) { return wire.ReadFrom(r, c) }
+
+func (c MapColorPatch) WriteTo(w io.Writer) (int64, error) { return wire.WriteTo(w, c) }
 
 //codec:gen
 type MapData struct {

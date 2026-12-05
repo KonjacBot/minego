@@ -1,0 +1,92 @@
+# after the wire codec; same benchmarks
+BenchmarkHandleGame    	    2102	    157542 ns/op	  63.48 MB/s	       171.2 ns/packet	   24711 B/op	     572 allocs/op
+BenchmarkHandleGame    	    2019	    160494 ns/op	  62.31 MB/s	       174.4 ns/packet	   24713 B/op	     572 allocs/op
+BenchmarkHandleGame    	    2829	    179181 ns/op	  55.81 MB/s	       194.8 ns/packet	   24712 B/op	     572 allocs/op
+PASS
+ok  	github.com/KonjacBot/minego/v2/pkg/client	4.660sBenchmarkPacketDecode/MovePosRot         	 1000000	       350.3 ns/op	  31.40 MB/s	     112 B/op	       3 allocs/op
+BenchmarkPacketDecode/MovePosRot         	 1869058	       205.9 ns/op	  53.42 MB/s	     112 B/op	       3 allocs/op
+BenchmarkPacketDecode/MovePosRot         	 1992052	       253.6 ns/op	  43.37 MB/s	     112 B/op	       3 allocs/op
+BenchmarkPacketDecode/AddEntity          	 1000000	       319.8 ns/op	 150.08 MB/s	     208 B/op	       3 allocs/op
+BenchmarkPacketDecode/AddEntity          	 1362811	       287.6 ns/op	 166.89 MB/s	     208 B/op	       3 allocs/op
+BenchmarkPacketDecode/AddEntity          	 1000000	       614.4 ns/op	  78.12 MB/s	     208 B/op	       3 allocs/op
+BenchmarkPacketDecode/Attributes         	  132248	      3785 ns/op	 133.68 MB/s	    1776 B/op	      28 allocs/op
+BenchmarkPacketDecode/Attributes         	   50835	      7436 ns/op	  68.05 MB/s	    1776 B/op	      28 allocs/op
+BenchmarkPacketDecode/Attributes         	   96212	      3295 ns/op	 153.57 MB/s	    1776 B/op	      28 allocs/op
+BenchmarkPacketDecode/AwardStats         	  138451	      2505 ns/op	  73.07 MB/s	     776 B/op	       4 allocs/op
+BenchmarkPacketDecode/AwardStats         	  223737	      1492 ns/op	 122.66 MB/s	     776 B/op	       4 allocs/op
+BenchmarkPacketDecode/AwardStats         	  226682	      1364 ns/op	 134.16 MB/s	     776 B/op	       4 allocs/op
+BenchmarkPacketDecode/Login              	  871522	       539.0 ns/op	 202.22 MB/s	     496 B/op	       8 allocs/op
+BenchmarkPacketDecode/Login              	  654902	       483.6 ns/op	 225.39 MB/s	     496 B/op	       8 allocs/op
+BenchmarkPacketDecode/Login              	  790773	       955.9 ns/op	 114.03 MB/s	     496 B/op	       8 allocs/op
+BenchmarkPacketEncode/MovePosRot         	 1627197	       199.3 ns/op	      80 B/op	       3 allocs/op
+BenchmarkPacketEncode/MovePosRot         	 3866638	       109.6 ns/op	      80 B/op	       3 allocs/op
+BenchmarkPacketEncode/MovePosRot         	 2629959	       115.7 ns/op	      80 B/op	       3 allocs/op
+BenchmarkPacketEncode/AddEntity          	 1729448	       197.9 ns/op	     176 B/op	       3 allocs/op
+BenchmarkPacketEncode/AddEntity          	 1428595	       244.0 ns/op	     176 B/op	       3 allocs/op
+BenchmarkPacketEncode/AddEntity          	 1929625	       173.8 ns/op	     176 B/op	       3 allocs/op
+BenchmarkPacketEncode/Attributes         	  525224	       823.5 ns/op	     592 B/op	       3 allocs/op
+BenchmarkPacketEncode/Attributes         	  769509	       609.2 ns/op	     592 B/op	       3 allocs/op
+BenchmarkPacketEncode/Attributes         	  764103	      1389 ns/op	     592 B/op	       3 allocs/op
+BenchmarkPacketEncode/AwardStats         	  817437	       594.1 ns/op	     264 B/op	       3 allocs/op
+BenchmarkPacketEncode/AwardStats         	  832138	       583.8 ns/op	     264 B/op	       3 allocs/op
+BenchmarkPacketEncode/AwardStats         	  793143	       602.5 ns/op	     264 B/op	       3 allocs/op
+BenchmarkPacketEncode/Login              	 2098366	       168.2 ns/op	     320 B/op	       3 allocs/op
+BenchmarkPacketEncode/Login              	 1902092	       184.4 ns/op	     320 B/op	       3 allocs/op
+BenchmarkPacketEncode/Login              	 2216889	       153.6 ns/op	     320 B/op	       3 allocs/op
+BenchmarkPacketDecodeWire/Attributes     	  620016	       646.9 ns/op	 782.25 MB/s	    1184 B/op	      26 allocs/op
+BenchmarkPacketDecodeWire/Attributes     	  633612	       659.8 ns/op	 766.85 MB/s	    1184 B/op	      26 allocs/op
+BenchmarkPacketDecodeWire/Attributes     	  499035	       768.9 ns/op	 658.11 MB/s	    1184 B/op	      26 allocs/op
+BenchmarkPacketDecodeWire/AwardStats     	  846739	       466.4 ns/op	 392.34 MB/s	     504 B/op	       2 allocs/op
+BenchmarkPacketDecodeWire/AwardStats     	  886764	       457.7 ns/op	 399.85 MB/s	     504 B/op	       2 allocs/op
+BenchmarkPacketDecodeWire/AwardStats     	  869544	       444.7 ns/op	 411.47 MB/s	     504 B/op	       2 allocs/op
+BenchmarkPacketDecodeWire/Login          	 1926074	       179.5 ns/op	 607.09 MB/s	     304 B/op	       6 allocs/op
+BenchmarkPacketDecodeWire/Login          	 2296454	       154.3 ns/op	 706.35 MB/s	     304 B/op	       6 allocs/op
+BenchmarkPacketDecodeWire/Login          	 2226338	       161.2 ns/op	 676.13 MB/s	     304 B/op	       6 allocs/op
+BenchmarkPacketDecodeWire/MovePosRot     	14772260	        25.09 ns/op	 438.40 MB/s	      16 B/op	       1 allocs/op
+BenchmarkPacketDecodeWire/MovePosRot     	14136106	        25.57 ns/op	 430.17 MB/s	      16 B/op	       1 allocs/op
+BenchmarkPacketDecodeWire/MovePosRot     	14741048	        29.87 ns/op	 368.21 MB/s	      16 B/op	       1 allocs/op
+BenchmarkPacketDecodeWire/AddEntity      	 7827123	        45.04 ns/op	1065.75 MB/s	      80 B/op	       1 allocs/op
+BenchmarkPacketDecodeWire/AddEntity      	 7697011	        43.90 ns/op	1093.28 MB/s	      80 B/op	       1 allocs/op
+BenchmarkPacketDecodeWire/AddEntity      	 7974481	        45.20 ns/op	1062.06 MB/s	      80 B/op	       1 allocs/op
+BenchmarkPacketEncodeWire/AddEntity      	25414754	        14.79 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPacketEncodeWire/AddEntity      	21243448	        15.58 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPacketEncodeWire/AddEntity      	22977646	        14.97 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPacketEncodeWire/Attributes     	 3836692	        98.06 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPacketEncodeWire/Attributes     	 3472446	        97.81 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPacketEncodeWire/Attributes     	 4139148	        89.36 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPacketEncodeWire/AwardStats     	 1239384	       291.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPacketEncodeWire/AwardStats     	 2422504	       153.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPacketEncodeWire/AwardStats     	 2312328	       154.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPacketEncodeWire/Login          	12649598	        28.23 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPacketEncodeWire/Login          	13628877	        27.94 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPacketEncodeWire/Login          	12875766	        28.77 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPacketEncodeWire/MovePosRot     	50522060	         6.068 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPacketEncodeWire/MovePosRot     	63296702	         5.893 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPacketEncodeWire/MovePosRot     	61391541	         6.094 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPacketMarshal/AddEntity         	 6168195	        58.97 ns/op	      96 B/op	       2 allocs/op
+BenchmarkPacketMarshal/AddEntity         	 6114078	        61.43 ns/op	      96 B/op	       2 allocs/op
+BenchmarkPacketMarshal/AddEntity         	 6206660	        58.77 ns/op	      96 B/op	       2 allocs/op
+BenchmarkPacketMarshal/Attributes        	 1373578	       263.5 ns/op	     560 B/op	       2 allocs/op
+BenchmarkPacketMarshal/Attributes        	 1266010	       275.6 ns/op	     560 B/op	       2 allocs/op
+BenchmarkPacketMarshal/Attributes        	 1435802	       256.6 ns/op	     560 B/op	       2 allocs/op
+BenchmarkPacketMarshal/AwardStats        	  986283	       359.4 ns/op	     240 B/op	       2 allocs/op
+BenchmarkPacketMarshal/AwardStats        	 1000000	       307.8 ns/op	     240 B/op	       2 allocs/op
+BenchmarkPacketMarshal/AwardStats        	 1000000	       314.7 ns/op	     240 B/op	       2 allocs/op
+BenchmarkPacketMarshal/Login             	 3924625	        93.99 ns/op	     160 B/op	       2 allocs/op
+BenchmarkPacketMarshal/Login             	 4224072	        86.45 ns/op	     160 B/op	       2 allocs/op
+BenchmarkPacketMarshal/Login             	 4175863	        86.96 ns/op	     160 B/op	       2 allocs/op
+BenchmarkPacketMarshal/MovePosRot        	 7628782	        47.00 ns/op	      64 B/op	       2 allocs/op
+BenchmarkPacketMarshal/MovePosRot        	 7836546	        44.90 ns/op	      64 B/op	       2 allocs/op
+BenchmarkPacketMarshal/MovePosRot        	 8354761	        45.44 ns/op	      64 B/op	       2 allocs/op
+PASS
+ok  	github.com/KonjacBot/minego/v2/pkg/protocol/packet/game/client	29.795sBenchmarkKeeperState/ContainerSetContent         	  286646	      1212 ns/op	 281.46 MB/s	    1232 B/op	       2 allocs/op
+BenchmarkKeeperState/ContainerSetContent         	  336488	      1218 ns/op	 279.97 MB/s	    1232 B/op	       2 allocs/op
+BenchmarkKeeperState/ContainerSetContent         	  350484	      1197 ns/op	 284.83 MB/s	    1232 B/op	       2 allocs/op
+BenchmarkKeeperState/PlayerInfoUpdate            	  171858	      2096 ns/op	 258.58 MB/s	      80 B/op	       1 allocs/op
+BenchmarkKeeperState/PlayerInfoUpdate            	  178444	      2126 ns/op	 254.98 MB/s	      80 B/op	       1 allocs/op
+BenchmarkKeeperState/PlayerInfoUpdate            	  143919	      2173 ns/op	 249.41 MB/s	      80 B/op	       1 allocs/op
+BenchmarkKeeperState/MoveEntity                  	 6703023	        55.18 ns/op	 181.22 MB/s	      96 B/op	       2 allocs/op
+BenchmarkKeeperState/MoveEntity                  	 6455013	        55.38 ns/op	 180.56 MB/s	      96 B/op	       2 allocs/op
+BenchmarkKeeperState/MoveEntity                  	 6306981	        59.06 ns/op	 169.31 MB/s	      96 B/op	       2 allocs/op
+PASS
+ok  	github.com/KonjacBot/minego/v2/pkg/keeper	3.479s

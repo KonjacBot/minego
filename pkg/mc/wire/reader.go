@@ -340,6 +340,16 @@ func (r *Reader) Rest() []byte {
 	return r.CopyBytes(len(r.buf) - r.off)
 }
 
+// Since returns the bytes consumed since offset start without copying. It is
+// how a relay keeps the exact bytes of a field after Skip found where it ends;
+// the slice aliases the buffer (see Bytes).
+func (r *Reader) Since(start int) []byte {
+	if r.err != nil || start < 0 || start > r.off {
+		return nil
+	}
+	return r.buf[start:r.off:r.off]
+}
+
 // Skip advances over n bytes.
 func (r *Reader) Skip(n int) { r.take(n) }
 

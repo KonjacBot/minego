@@ -1,7 +1,6 @@
 package keeper
 
 import (
-	"bytes"
 	"encoding/binary"
 	"fmt"
 	"io"
@@ -11,6 +10,7 @@ import (
 
 	"github.com/KonjacBot/minego/v2/pkg/mc/data/packetid"
 	pk "github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
+	"github.com/KonjacBot/minego/v2/pkg/mc/wire"
 
 	"github.com/KonjacBot/minego/v2/pkg/protocol/metadata"
 	"github.com/KonjacBot/minego/v2/pkg/protocol/packet/game/client"
@@ -91,21 +91,18 @@ func (w *world) fromServer(id packetid.ClientboundPacketID, p pk.Packet, self in
 		pos := chunkPos{int32(binary.BigEndian.Uint32(p.Data)), int32(binary.BigEndian.Uint32(p.Data[4:]))}
 		w.chunks[pos] = &chunk{data: p.Data, blocks: map[blockPos]int32{}, blockEntities: map[blockPos][]byte{}}
 	case packetid.ClientboundForgetLevelChunk:
-		var v pk.Long
-		if _, err := v.ReadFrom(bytes.NewReader(p.Data)); err != nil {
+		var forget client.ForgetLevelChunk
+		if err := decode(p, &forget); err != nil {
 			return true, err
 		}
-		delete(w.chunks, chunkPos{int32(v), int32(v >> 32)})
+		delete(w.chunks, chunkPos{forget.Pos[0], forget.Pos[1]})
 	case packetid.ClientboundLightUpdate:
-		r := bytes.NewReader(p.Data)
-		var x, z pk.VarInt
-		if _, err := x.ReadFrom(r); err != nil {
+		r := wire.NewReader(p.Data)
+		x, z := r.VarInt(), r.VarInt()
+		if err := r.Err(); err != nil {
 			return true, err
 		}
-		if _, err := z.ReadFrom(r); err != nil {
-			return true, err
-		}
-		if c := w.chunks[chunkPos{int32(x), int32(z)}]; c != nil {
+		if c := w.chunks[chunkPos{x, z}]; c != nil {
 			c.light = p.Data
 		}
 	case packetid.ClientboundBlockUpdate:
@@ -127,11 +124,12 @@ func (w *world) fromServer(id packetid.ClientboundPacketID, p pk.Packet, self in
 			w.setBlock(blockPos{sx<<4 | local>>8&0xf, sy<<4 | local&0xf, sz<<4 | local>>4&0xf}, int32(entry>>12))
 		}
 	case packetid.ClientboundBlockEntityData:
-		var pos pk.Position
-		if _, err := pos.ReadFrom(bytes.NewReader(p.Data)); err != nil {
+		r := wire.NewReader(p.Data)
+		x, y, z := r.Position()
+		if err := r.Err(); err != nil {
 			return true, err
 		}
-		b := blockPos{int32(pos.X), int32(pos.Y), int32(pos.Z)}
+		b := blockPos{int32(x), int32(y), int32(z)}
 		if c := w.chunks[chunkOf(b)]; c != nil {
 			c.blockEntities[b] = p.Data
 		}
@@ -201,40 +199,37 @@ func (w *world) fromServer(id packetid.ClientboundPacketID, p pk.Packet, self in
 			e.head = p.Data
 		}
 	case packetid.ClientboundSetEntityData:
-		r := bytes.NewReader(p.Data)
-		var id pk.VarInt
-		if _, err := id.ReadFrom(r); err != nil {
+		r := wire.NewReader(p.Data)
+		id := r.VarInt()
+		if err := r.Err(); err != nil {
 			return true, err
 		}
-		entries, _, err := metadata.ReadRaw(p.Data[len(p.Data)-r.Len():])
+		entries, _, err := metadata.ReadRaw(p.Data[r.Offset():])
 		if err != nil {
 			return true, err
 		}
-		if e := w.entityOrSelf(int32(id), self); e != nil {
+		if e := w.entityOrSelf(id, self); e != nil {
 			maps.Copy(e.meta, entries)
 		}
 	case packetid.ClientboundSetEquipment:
-		r := bytes.NewReader(p.Data)
-		var id pk.VarInt
-		if _, err := id.ReadFrom(r); err != nil {
-			return true, err
-		}
+		r := wire.NewReader(p.Data)
+		id := r.VarInt()
 		items := map[int8][]byte{}
 		for {
-			var b pk.Byte
-			if _, err := b.ReadFrom(r); err != nil {
+			b := r.Int8()
+			if err := r.Err(); err != nil {
 				return true, err
 			}
-			raw, err := span(p.Data, r, &slot.Slot{})
+			raw, err := span(r, (*slot.Slot)(nil).Skip)
 			if err != nil {
 				return true, err
 			}
-			items[int8(b)&0x7f] = raw
-			if int8(b) >= 0 {
+			items[b&0x7f] = raw
+			if b >= 0 {
 				break
 			}
 		}
-		if e := w.entityOrSelf(int32(id), self); e != nil {
+		if e := w.entityOrSelf(id, self); e != nil {
 			maps.Copy(e.equipment, items)
 		}
 	case packetid.ClientboundUpdateAttributes:
@@ -301,20 +296,29 @@ func (w *world) entityOrSelf(id, self int32) *entity {
 }
 
 func leadingVarInt(data []byte) int32 {
-	var v pk.VarInt
-	if _, err := v.ReadFrom(bytes.NewReader(data)); err != nil {
+	r := wire.NewReader(data)
+	v := r.VarInt()
+	if r.Err() != nil {
 		return math.MinInt32
 	}
-	return int32(v)
+	return v
+}
+
+// skipMapIcons finds the end of the icon array.
+func skipMapIcons(r *wire.Reader) {
+	n := r.Count(1)
+	for range n {
+		(*client.MapIcon)(nil).Skip(r)
+	}
 }
 
 // mapData merges a map update (header, optional icons, optional color patch)
 // into the full picture, so the snapshot sends each map once in full.
 func (w *world) mapData(p pk.Packet) error {
-	r := bytes.NewReader(p.Data)
+	r := wire.NewReader(p.Data)
 	var head client.MapData
-	if _, err := head.ReadFrom(r); err != nil {
-		return fmt.Errorf("decode map header: %w", err)
+	if head.Decode(r); r.Err() != nil {
+		return fmt.Errorf("decode map header: %w", r.Err())
 	}
 	m := w.maps[head.MapID]
 	if m == nil {
@@ -322,21 +326,19 @@ func (w *world) mapData(p pk.Packet) error {
 		w.maps[head.MapID] = m
 	}
 	m.scale, m.locked = head.Scale, head.Locked
-	var hasIcons pk.Boolean
-	if _, err := hasIcons.ReadFrom(r); err != nil {
-		return fmt.Errorf("decode map icons: %w", err)
-	}
-	if hasIcons {
-		var icons []client.MapIcon
-		raw, err := span(p.Data, r, pk.Array(&icons))
+	if r.Bool() {
+		raw, err := span(r, skipMapIcons)
 		if err != nil {
 			return fmt.Errorf("decode map icons: %w", err)
 		}
 		m.icons, m.hasIcons = raw, true
 	}
+	if err := r.Err(); err != nil {
+		return fmt.Errorf("decode map icons: %w", err)
+	}
 	var patch client.MapColorPatch
-	if _, err := patch.ReadFrom(r); err != nil && err != io.EOF {
-		return fmt.Errorf("decode map colors: %w", err)
+	if patch.Decode(r); r.Err() != nil && r.Err() != io.EOF {
+		return fmt.Errorf("decode map colors: %w", r.Err())
 	}
 	if patch.Columns == 0 {
 		return nil
@@ -479,11 +481,12 @@ func sectionUpdates(blocks map[blockPos]int32) []pk.Packet {
 }
 
 func (m *mapState) packet(id int32) pk.Packet {
-	var buf bytes.Buffer
-	_, _ = client.MapData{MapID: id, Scale: m.scale, Locked: m.locked}.WriteTo(&buf)
-	_, _ = pk.Boolean(m.hasIcons).WriteTo(&buf)
+	head := client.MapData{MapID: id, Scale: m.scale, Locked: m.locked}
+	w := wire.Writer{B: make([]byte, 0, head.Len()+1+len(m.icons)+4+len(m.colors))}
+	head.Encode(&w)
+	w.Bool(m.hasIcons)
 	if m.hasIcons {
-		buf.Write(m.icons)
+		w.Raw(m.icons)
 	}
 	patch := client.MapColorPatch{}
 	if m.hasColors {
@@ -492,6 +495,6 @@ func (m *mapState) packet(id int32) pk.Packet {
 			patch.Data[i] = pk.UnsignedByte(c)
 		}
 	}
-	_, _ = patch.WriteTo(&buf)
-	return pk.Packet{ID: int32(packetid.ClientboundMapItemData), Data: buf.Bytes()}
+	patch.Encode(&w)
+	return pk.Packet{ID: int32(packetid.ClientboundMapItemData), Data: w.B}
 }

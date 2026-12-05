@@ -12,3 +12,5 @@ modules attached.
 go test -run '^$' -bench BenchmarkHandleGame -benchtime 300ms -count 6 ./pkg/client > bench/new.txt
 benchstat bench/v2-readloop.txt bench/new.txt
 ```
+
+- `v3-before.txt` / `v3-after.txt`: the wire codec (pkg/mc/wire + tools/codecgen). `BenchmarkHandleGame` goes from 1772 to 572 allocs/op; `BenchmarkKeeperState` (the relay deciding what to remember) from 267 to 2 allocs/op for a 46-slot container, from 141 to 1 for a 20-player tab list. `PacketDecode`/`PacketEncode` are the old io entry points (now thin adapters); `...Wire` and `PacketMarshal` are the new ones.

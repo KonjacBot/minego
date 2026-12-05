@@ -1,12 +1,12 @@
 package keeper
 
 import (
-	"bytes"
 	"slices"
 
 	"github.com/KonjacBot/minego/v2/pkg/mc/data/packetid"
 	"github.com/KonjacBot/minego/v2/pkg/mc/level/item"
 	pk "github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
+	"github.com/KonjacBot/minego/v2/pkg/mc/wire"
 
 	"github.com/KonjacBot/minego/v2/pkg/protocol/packet/game/client"
 	"github.com/KonjacBot/minego/v2/pkg/protocol/packet/game/server"
@@ -77,24 +77,24 @@ func (inv *inventory) view(id int32, index int) *[]byte {
 }
 
 func (inv *inventory) fromServer(id packetid.ClientboundPacketID, p pk.Packet) (handled bool, err error) {
-	r := bytes.NewReader(p.Data)
+	r := wire.NewReader(p.Data)
+	skipSlot := (*slot.Slot)(nil).Skip
 	switch id {
 	case packetid.ClientboundContainerSetContent:
-		var window, state, count pk.VarInt
-		for _, f := range []pk.FieldDecoder{&window, &state, &count} {
-			if _, err := f.ReadFrom(r); err != nil {
-				return true, err
-			}
+		window, state := r.VarInt(), r.VarInt()
+		count := r.Count(1)
+		if err := r.Err(); err != nil {
+			return true, err
 		}
-		slots := make([][]byte, 0, int(count))
-		for range int(count) {
-			raw, err := span(p.Data, r, &slot.Slot{})
+		slots := make([][]byte, 0, count)
+		for range count {
+			raw, err := span(r, skipSlot)
 			if err != nil {
 				return true, err
 			}
 			slots = append(slots, raw)
 		}
-		carried, err := span(p.Data, r, &slot.Slot{})
+		carried, err := span(r, skipSlot)
 		if err != nil {
 			return true, err
 		}
@@ -102,22 +102,19 @@ func (inv *inventory) fromServer(id packetid.ClientboundPacketID, p pk.Packet) (
 		switch {
 		case window == 0:
 			copy(inv.player[:], slots)
-			inv.stateID = int32(state)
-		case inv.open != nil && int32(window) == inv.open.id:
+			inv.stateID = state
+		case inv.open != nil && window == inv.open.id:
 			n := max(len(slots)-36, 0)
 			inv.open.own = slices.Clone(slots[:n])
 			copy(inv.player[9:45], slots[n:])
-			inv.open.stateID, inv.open.content = int32(state), true
+			inv.open.stateID, inv.open.content = state, true
 		}
 	case packetid.ClientboundContainerSetSlot:
-		var window, state pk.VarInt
-		var index pk.Short
-		for _, f := range []pk.FieldDecoder{&window, &state, &index} {
-			if _, err := f.ReadFrom(r); err != nil {
-				return true, err
-			}
+		window, state, index := r.VarInt(), r.VarInt(), r.Int16()
+		if err := r.Err(); err != nil {
+			return true, err
 		}
-		raw, err := span(p.Data, r, &slot.Slot{})
+		raw, err := span(r, skipSlot)
 		if err != nil {
 			return true, err
 		}
@@ -125,30 +122,30 @@ func (inv *inventory) fromServer(id packetid.ClientboundPacketID, p pk.Packet) (
 			inv.cursor = raw
 			return true, nil
 		}
-		if s := inv.view(int32(window), int(index)); s != nil {
+		if s := inv.view(window, int(index)); s != nil {
 			*s = raw
 		}
 		if window == 0 {
-			inv.stateID = int32(state)
-		} else if inv.open != nil && int32(window) == inv.open.id {
-			inv.open.stateID = int32(state)
+			inv.stateID = state
+		} else if inv.open != nil && window == inv.open.id {
+			inv.open.stateID = state
 		}
 	case packetid.ClientboundSetCursorItem:
-		raw, err := span(p.Data, r, &slot.Slot{})
+		raw, err := span(r, skipSlot)
 		if err != nil {
 			return true, err
 		}
 		inv.cursor = raw
 	case packetid.ClientboundSetPlayerInventory:
-		var index pk.VarInt
-		if _, err := index.ReadFrom(r); err != nil {
+		index := r.VarInt()
+		if err := r.Err(); err != nil {
 			return true, err
 		}
-		raw, err := span(p.Data, r, &slot.Slot{})
+		raw, err := span(r, skipSlot)
 		if err != nil {
 			return true, err
 		}
-		if i, ok := menuSlot(int32(index)); ok {
+		if i, ok := menuSlot(index); ok {
 			inv.player[i] = raw
 		}
 	case packetid.ClientboundOpenScreen:
@@ -241,7 +238,9 @@ func (inv *inventory) candidates() []candidate {
 	var out []candidate
 	add := func(raw []byte) {
 		var s slot.Slot
-		if _, err := s.ReadFrom(bytes.NewReader(raw)); err != nil || s.Count <= 0 {
+		var r wire.Reader
+		r.Reset(raw)
+		if s.Decode(&r); r.Err() != nil || s.Count <= 0 {
 			return
 		}
 		h, err := slot.HashSlot(s)
@@ -272,19 +271,18 @@ func (inv *inventory) resolve(known []candidate, want slot.HashedSlot) []byte {
 		}
 	}
 	inv.unresolved++
-	var buf bytes.Buffer
-	_, _ = slot.Slot{ItemID: item.ID(want.ItemID), Count: want.ItemCount}.WriteTo(&buf)
-	return buf.Bytes()
+	raw, _ := wire.Marshal(slot.Slot{ItemID: item.ID(want.ItemID), Count: want.ItemCount})
+	return raw
 }
 
 // withCount replaces the leading count of an encoded stack.
 func withCount(raw []byte, count int32) []byte {
-	r := bytes.NewReader(raw)
-	var old pk.VarInt
-	if _, err := old.ReadFrom(r); err != nil {
+	r := wire.NewReader(raw)
+	r.SkipVarInt()
+	if r.Err() != nil {
 		return raw
 	}
-	return append(varint(count), raw[len(raw)-r.Len():]...)
+	return append(varint(count), raw[r.Offset():]...)
 }
 
 func sameItem(a, b slot.HashedSlot) bool {
@@ -314,9 +312,8 @@ func (inv *inventory) packets() []pk.Packet {
 			out = append(out, content(o.id, o.stateID, append(slices.Clone(o.own), inv.player[9:45]...), inv.cursor))
 		}
 		for _, id := range o.dataSeq {
-			var buf bytes.Buffer
-			_, _ = client.ContainerSetData{ContainerID: int8(o.id), ID: id, Value: o.data[id]}.WriteTo(&buf)
-			out = append(out, pk.Packet{ID: int32(packetid.ClientboundContainerSetData), Data: buf.Bytes()})
+			data, _ := wire.Marshal(client.ContainerSetData{ContainerID: int8(o.id), ID: id, Value: o.data[id]})
+			out = append(out, pk.Packet{ID: int32(packetid.ClientboundContainerSetData), Data: data})
 		}
 		if o.merchant != nil {
 			out = append(out, pk.Packet{ID: int32(packetid.ClientboundMerchantOffers), Data: o.merchant})

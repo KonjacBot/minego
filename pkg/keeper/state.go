@@ -1,7 +1,6 @@
 package keeper
 
 import (
-	"bytes"
 	"fmt"
 	"maps"
 	"slices"
@@ -11,6 +10,7 @@ import (
 
 	"github.com/KonjacBot/minego/v2/pkg/mc/data/packetid"
 	pk "github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
+	"github.com/KonjacBot/minego/v2/pkg/mc/wire"
 
 	"github.com/KonjacBot/minego/v2/pkg/protocol/packet/game/client"
 	"github.com/KonjacBot/minego/v2/pkg/protocol/packet/game/server"
@@ -369,9 +369,18 @@ func (s *state) neutral() []server.ServerboundPacket {
 	return out
 }
 
-func decode(p pk.Packet, v pk.FieldDecoder) error {
-	if _, err := v.ReadFrom(bytes.NewReader(p.Data)); err != nil {
-		return fmt.Errorf("decode packet %#x: %w", p.ID, err)
+// decode reads the packet into v. It does not insist on consuming all of the
+// payload: the keeper only needs the fields it looks at. Calling Decode on the
+// concrete type keeps v on the caller's stack.
+func decode[T any, P interface {
+	*T
+	wire.Decoder
+}](p pk.Packet, v P) error {
+	var r wire.Reader
+	r.Reset(p.Data)
+	v.Decode(&r)
+	if err := r.Err(); err != nil {
+		return fmt.Errorf("decode packet %#x at byte %d/%d: %w", p.ID, r.Offset(), r.Size(), err)
 	}
 	return nil
 }
@@ -380,25 +389,25 @@ func marshal(p client.ClientboundPacket) pk.Packet {
 	return pk.Marshal(p.PacketID(), p)
 }
 
-// playerFields decodes one PlayerInfoUpdate action's field, to find where it ends.
-func playerField(mask int) pk.FieldDecoder {
+// playerField returns what finds the end of one PlayerInfoUpdate action's field.
+func playerField(mask int) func(*wire.Reader) {
 	switch mask {
 	case 0x01:
-		return &client.PlayerInfoAddPlayer{}
+		return (*client.PlayerInfoAddPlayer)(nil).Skip
 	case 0x02:
-		return &client.PlayerInfoInitializeChat{}
+		return (*client.PlayerInfoInitializeChat)(nil).Skip
 	case 0x04:
-		return &client.PlayerInfoUpdateGameMode{}
+		return (*client.PlayerInfoUpdateGameMode)(nil).Skip
 	case 0x08:
-		return &client.PlayerInfoUpdateListed{}
+		return (*client.PlayerInfoUpdateListed)(nil).Skip
 	case 0x10:
-		return &client.PlayerInfoUpdateLatency{}
+		return (*client.PlayerInfoUpdateLatency)(nil).Skip
 	case 0x20:
-		return &client.PlayerInfoUpdateDisplayName{}
+		return (*client.PlayerInfoUpdateDisplayName)(nil).Skip
 	case 0x40:
-		return &client.PlayerInfoUpdateListPriority{}
+		return (*client.PlayerInfoUpdateListPriority)(nil).Skip
 	case 0x80:
-		return &client.PlayerInfoUpdateHat{}
+		return (*client.PlayerInfoUpdateHat)(nil).Skip
 	}
 	return nil
 }
@@ -406,18 +415,12 @@ func playerField(mask int) pk.FieldDecoder {
 // playerInfo merges a PlayerInfoUpdate into the tab list, keeping each
 // player's raw field per action (the newest wins).
 func (s *state) playerInfo(data []byte) error {
-	r := bytes.NewReader(data)
-	var actions pk.UnsignedByte
-	if _, err := actions.ReadFrom(r); err != nil {
-		return err
-	}
-	var count pk.VarInt
-	if _, err := count.ReadFrom(r); err != nil {
-		return err
-	}
-	for range int(count) {
-		var id pk.UUID
-		if _, err := id.ReadFrom(r); err != nil {
+	r := wire.NewReader(data)
+	actions := r.Uint8()
+	count := r.Count(16)
+	for range count {
+		id := r.UUID()
+		if err := r.Err(); err != nil {
 			return err
 		}
 		fields := map[int][]byte{}
@@ -425,24 +428,24 @@ func (s *state) playerInfo(data []byte) error {
 			if int(actions)&mask == 0 {
 				continue
 			}
-			field := playerField(mask)
-			if field == nil {
+			skip := playerField(mask)
+			if skip == nil {
 				return fmt.Errorf("player info action %#x", mask)
 			}
-			raw, err := span(data, r, field)
+			raw, err := span(r, skip)
 			if err != nil {
 				return err
 			}
 			fields[mask] = raw
 		}
-		known := s.players[uuid.UUID(id)]
+		known := s.players[id]
 		if known == nil {
 			known = map[int][]byte{}
-			s.players[uuid.UUID(id)] = known
+			s.players[id] = known
 		}
 		maps.Copy(known, fields)
 	}
-	return nil
+	return r.Err()
 }
 
 // playerGroups splits the tab list into PlayerInfoUpdate packets whose players

@@ -1755,27 +1755,24 @@ func (c ExplosionBlockParticle) WriteTo(w io.Writer) (int64, error) { return wir
 
 // Decode reads ForgetLevelChunk from r.
 func (c *ForgetLevelChunk) Decode(r *wire.Reader) {
-	r.Legacy(&c.Pos)
+	c.Pos.Decode(r)
 }
 
 // Encode writes ForgetLevelChunk to w.
 func (c ForgetLevelChunk) Encode(w *wire.Writer) {
-	w.Legacy(&c.Pos)
+	c.Pos.Encode(w)
 }
 
 // Len is the encoded size of ForgetLevelChunk.
 func (c ForgetLevelChunk) Len() int {
 	n := 0
-	n += wire.LegacyLen(&c.Pos)
+	n += c.Pos.Len()
 	return n
 }
 
 // Skip advances r over one ForgetLevelChunk without building it.
 func (*ForgetLevelChunk) Skip(r *wire.Reader) {
-	{
-		var t PackedChunkPos
-		r.Legacy(&t)
-	}
+	(*PackedChunkPos)(nil).Skip(r)
 }
 
 // ReadFrom decodes c from an io.Reader; see Decode.
@@ -4942,30 +4939,27 @@ func (c SetEntityVelocity) WriteTo(w io.Writer) (int64, error) { return wire.Wri
 // Decode reads SetEquipment from r.
 func (c *SetEquipment) Decode(r *wire.Reader) {
 	c.EntityID = r.VarInt()
-	r.Legacy(&c.Equipment)
+	c.Equipment.Decode(r)
 }
 
 // Encode writes SetEquipment to w.
 func (c SetEquipment) Encode(w *wire.Writer) {
 	w.VarInt(c.EntityID)
-	w.Legacy(&c.Equipment)
+	c.Equipment.Encode(w)
 }
 
 // Len is the encoded size of SetEquipment.
 func (c SetEquipment) Len() int {
 	n := 0
 	n += wire.VarIntLen(c.EntityID)
-	n += wire.LegacyLen(&c.Equipment)
+	n += c.Equipment.Len()
 	return n
 }
 
 // Skip advances r over one SetEquipment without building it.
 func (*SetEquipment) Skip(r *wire.Reader) {
 	r.SkipVarInt()
-	{
-		var t Equipment
-		r.Legacy(&t)
-	}
+	(*Equipment)(nil).Skip(r)
 }
 
 // ReadFrom decodes c from an io.Reader; see Decode.

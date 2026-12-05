@@ -4,6 +4,18 @@
 
 ### Added
 
+- `pkg/mc/wire`: a byte-slice reader and writer for the protocol (VarInt,
+  strings, positions, UUIDs, NBT extents) with no reflection and sticky errors.
+  `wire.Unmarshal` decodes a packet and requires that it consumes every byte;
+  its `*wire.DecodeError` carries the packet name and the byte offset.
+- `tools/codecgen` replaces the external packetizer: every `codec:gen` struct
+  gets `Decode`, `Encode`, `Len` (exact size) and `Skip` (find where a value
+  ends without building it), run with `go run ./tools/codecgen`. The old
+  `ReadFrom`/`WriteTo` remain as thin adapters, so existing callers keep
+  working; `pk.Marshal`, `Packet.Scan` and the client read loop use the new
+  path. Hand-written `slot.Slot`, `protocol.LpVec3`, `client.Equipment`,
+  `client.PackedChunkPos`, `client.MapColorPatch`, `client.StopSound` and the
+  serverbound `CustomPayload` have native codecs too.
 - `pkg/keeper`: a connection keeper. It is a small long-running process that
   owns the server connections, so the program driving the bot can restart
   without the player leaving the server. The driving client attaches over a
@@ -21,6 +33,12 @@
 
 ### Changed
 
+- The keeper no longer decodes packets to find where a field ends: it uses the
+  generated `Skip` functions. Decoding a play packet allocates about a third of
+  what it did (see `bench/v3-*.txt`).
+- `client.StopSound` now reports the bytes it consumed and returns read
+  errors; the serverbound `CustomPayload` rejects payloads over 32767 bytes
+  instead of silently cutting them.
 - The go-mc packages minego uses now live in `pkg/mc` (MIT, see `pkg/mc/LICENSE`),
   and the `github.com/KonjacBot/go-mc` dependency is gone. Import paths change
   from `github.com/KonjacBot/go-mc/X` to `github.com/KonjacBot/minego/v2/pkg/mc/X`;

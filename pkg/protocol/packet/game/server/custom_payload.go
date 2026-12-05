@@ -1,12 +1,14 @@
 package server
 
 import (
-	"bytes"
 	"io"
 
 	"github.com/KonjacBot/minego/v2/pkg/mc/data/packetid"
-	pk "github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
+	"github.com/KonjacBot/minego/v2/pkg/mc/wire"
 )
+
+// maxPayload is the protocol's cap on a serverbound plugin message.
+const maxPayload = 32767
 
 type CustomPayload struct {
 	Channel string
@@ -23,27 +25,31 @@ func init() {
 	})
 }
 
-func (p CustomPayload) WriteTo(w io.Writer) (n int64, err error) {
-	n, err = pk.Identifier(p.Channel).WriteTo(w)
-	if err != nil {
-		return n, err
-	}
-
-	nn, err := bytes.NewBuffer(p.Data).WriteTo(w)
-	return n + nn, err
-}
-
-func (p *CustomPayload) ReadFrom(r io.Reader) (n int64, err error) {
-	n, err = (*pk.Identifier)(&p.Channel).ReadFrom(r)
-	if err != nil {
+// Decode reads the channel and takes the rest of the packet as the payload.
+func (p *CustomPayload) Decode(r *wire.Reader) {
+	p.Channel = r.Str()
+	if r.Err() == nil && r.Len() > maxPayload {
+		r.Failf("plugin message of %d bytes exceeds %d", r.Len(), maxPayload)
 		return
 	}
-
-	data := make([]byte, 32767)
-	nn, err := io.ReadFull(r, data)
-	if err != nil && (err != io.ErrUnexpectedEOF && err != io.EOF) {
-		return n + int64(nn), err
-	}
-	p.Data = data[:nn]
-	return n + int64(nn), nil
+	p.Data = r.Rest()
 }
+
+// Encode writes the channel and the payload.
+func (p CustomPayload) Encode(w *wire.Writer) {
+	w.String(p.Channel)
+	w.Raw(p.Data)
+}
+
+// Len is the encoded size.
+func (p CustomPayload) Len() int { return wire.StringLen(p.Channel) + len(p.Data) }
+
+// Skip advances over the rest of the packet.
+func (*CustomPayload) Skip(r *wire.Reader) {
+	r.SkipString()
+	r.Skip(r.Len())
+}
+
+func (p CustomPayload) WriteTo(w io.Writer) (int64, error) { return wire.WriteTo(w, p) }
+
+func (p *CustomPayload) ReadFrom(r io.Reader) (int64, error) { return wire.ReadFrom(r, p) }
