@@ -3,8 +3,6 @@
 package server
 
 import (
-	"github.com/KonjacBot/minego/v2/pkg/mc/chat"
-	"github.com/KonjacBot/minego/v2/pkg/mc/nbt"
 	"github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
 	"github.com/KonjacBot/minego/v2/pkg/mc/wire"
 	"github.com/KonjacBot/minego/v2/pkg/mc/yggdrasil/user"
@@ -899,10 +897,7 @@ func (c CustomClickAction) Len() int {
 // Skip advances r over one CustomClickAction without building it.
 func (*CustomClickAction) Skip(r *wire.Reader) {
 	r.SkipString()
-	{
-		var t nbt.RawMessage
-		r.Legacy(packet.NBT(&t))
-	}
+	r.SkipNBT()
 }
 
 // ReadFrom decodes c from an io.Reader; see Decode.
@@ -2011,29 +2006,26 @@ func (c SetCommandMinecart) WriteTo(w io.Writer) (int64, error) { return wire.Wr
 // Decode reads SetCreativeModeSlot from r.
 func (c *SetCreativeModeSlot) Decode(r *wire.Reader) {
 	c.Slot = r.Int16()
-	r.Legacy(&c.ClickedItem)
+	c.ClickedItem.Decode(r)
 }
 
 // Encode writes SetCreativeModeSlot to w.
 func (c SetCreativeModeSlot) Encode(w *wire.Writer) {
 	w.Int16(c.Slot)
-	w.Legacy(&c.ClickedItem)
+	c.ClickedItem.Encode(w)
 }
 
 // Len is the encoded size of SetCreativeModeSlot.
 func (c SetCreativeModeSlot) Len() int {
 	n := 2
-	n += wire.LegacyLen(&c.ClickedItem)
+	n += c.ClickedItem.Len()
 	return n
 }
 
 // Skip advances r over one SetCreativeModeSlot without building it.
 func (*SetCreativeModeSlot) Skip(r *wire.Reader) {
 	r.Skip(2)
-	{
-		var t slot.Slot
-		r.Legacy(&t)
-	}
+	(*slot.Slot)(nil).Skip(r)
 }
 
 // ReadFrom decodes c from an io.Reader; see Decode.
@@ -2494,10 +2486,7 @@ func (*TestInstanceBlockAction) Skip(r *wire.Reader) {
 	var v_HasErrorMessage bool
 	v_HasErrorMessage = r.Bool()
 	if v_HasErrorMessage {
-		{
-			var t chat.Message
-			r.Legacy(&t)
-		}
+		r.SkipNBT()
 	}
 }
 

@@ -4,7 +4,6 @@ package component
 
 import (
 	"github.com/KonjacBot/minego/v2/pkg/mc/chat"
-	"github.com/KonjacBot/minego/v2/pkg/mc/nbt"
 	"github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
 	"github.com/KonjacBot/minego/v2/pkg/mc/wire"
 	"github.com/KonjacBot/minego/v2/pkg/protocol"
@@ -206,10 +205,7 @@ func (*AttributeModifierDisplay) Skip(r *wire.Reader) {
 	var v_Type int32
 	v_Type = r.VarInt()
 	if v_Type == 2 {
-		{
-			var t chat.Message
-			r.Legacy(&t)
-		}
+		r.SkipNBT()
 	}
 }
 
@@ -483,10 +479,7 @@ func (c Bee) Len() int {
 // Skip advances r over one Bee without building it.
 func (*Bee) Skip(r *wire.Reader) {
 	r.SkipVarInt()
-	{
-		var t nbt.RawMessage
-		r.Legacy(packet.NBT(&t))
-	}
+	r.SkipNBT()
 	r.SkipVarInt()
 	r.SkipVarInt()
 }
@@ -520,10 +513,7 @@ func (c BlockEntityData) Len() int {
 // Skip advances r over one BlockEntityData without building it.
 func (*BlockEntityData) Skip(r *wire.Reader) {
 	r.SkipVarInt()
-	{
-		var t nbt.RawMessage
-		r.Legacy(packet.NBT(&t))
-	}
+	r.SkipNBT()
 }
 
 // ReadFrom decodes c from an io.Reader; see Decode.
@@ -871,10 +861,7 @@ func (c BucketEntityData) Len() int {
 
 // Skip advances r over one BucketEntityData without building it.
 func (*BucketEntityData) Skip(r *wire.Reader) {
-	{
-		var t nbt.RawMessage
-		r.Legacy(packet.NBT(&t))
-	}
+	r.SkipNBT()
 }
 
 // ReadFrom decodes c from an io.Reader; see Decode.
@@ -1180,10 +1167,7 @@ func (c PartialDataComponentMatcher) Len() int {
 func (*PartialDataComponentMatcher) Skip(r *wire.Reader) {
 	r.Skip(1)
 	r.SkipVarInt()
-	{
-		var t nbt.RawMessage
-		r.Legacy(packet.NBT(&t))
-	}
+	r.SkipNBT()
 }
 
 // ReadFrom decodes c from an io.Reader; see Decode.
@@ -1725,10 +1709,7 @@ func (c ContainerLoot) Len() int {
 
 // Skip advances r over one ContainerLoot without building it.
 func (*ContainerLoot) Skip(r *wire.Reader) {
-	{
-		var t nbt.RawMessage
-		r.Legacy(packet.NBT(&t))
-	}
+	r.SkipNBT()
 }
 
 // ReadFrom decodes c from an io.Reader; see Decode.
@@ -1835,10 +1816,7 @@ func (c CustomData) Len() int {
 
 // Skip advances r over one CustomData without building it.
 func (*CustomData) Skip(r *wire.Reader) {
-	{
-		var t nbt.RawMessage
-		r.Legacy(packet.NBT(&t))
-	}
+	r.SkipNBT()
 }
 
 // ReadFrom decodes c from an io.Reader; see Decode.
@@ -1970,10 +1948,7 @@ func (c CustomName) Len() int {
 
 // Skip advances r over one CustomName without building it.
 func (*CustomName) Skip(r *wire.Reader) {
-	{
-		var t chat.Message
-		r.Legacy(&t)
-	}
+	r.SkipNBT()
 }
 
 // ReadFrom decodes c from an io.Reader; see Decode.
@@ -2200,10 +2175,7 @@ func (c DebugStickState) Len() int {
 
 // Skip advances r over one DebugStickState without building it.
 func (*DebugStickState) Skip(r *wire.Reader) {
-	{
-		var t nbt.RawMessage
-		r.Legacy(packet.NBT(&t))
-	}
+	r.SkipNBT()
 }
 
 // ReadFrom decodes c from an io.Reader; see Decode.
@@ -2422,10 +2394,7 @@ func (c EntityData) Len() int {
 // Skip advances r over one EntityData without building it.
 func (*EntityData) Skip(r *wire.Reader) {
 	r.SkipVarInt()
-	{
-		var t nbt.RawMessage
-		r.Legacy(packet.NBT(&t))
-	}
+	r.SkipNBT()
 }
 
 // ReadFrom decodes c from an io.Reader; see Decode.
@@ -2974,10 +2943,7 @@ func (*InstrumentData) Skip(r *wire.Reader) {
 	}
 	r.Skip(4)
 	r.Skip(4)
-	{
-		var t chat.Message
-		r.Legacy(&t)
-	}
+	r.SkipNBT()
 }
 
 // ReadFrom decodes c from an io.Reader; see Decode.
@@ -3005,10 +2971,7 @@ func (c IntangibleProjectile) Len() int {
 
 // Skip advances r over one IntangibleProjectile without building it.
 func (*IntangibleProjectile) Skip(r *wire.Reader) {
-	{
-		var t nbt.RawMessage
-		r.Legacy(packet.NBT(&t))
-	}
+	r.SkipNBT()
 }
 
 // ReadFrom decodes c from an io.Reader; see Decode.
@@ -3064,10 +3027,7 @@ func (c ItemName) Len() int {
 
 // Skip advances r over one ItemName without building it.
 func (*ItemName) Skip(r *wire.Reader) {
-	{
-		var t chat.Message
-		r.Legacy(&t)
-	}
+	r.SkipNBT()
 }
 
 // ReadFrom decodes c from an io.Reader; see Decode.
@@ -3127,10 +3087,7 @@ func (*JukeboxSongData) Skip(r *wire.Reader) {
 	if r.VarInt() <= 0 {
 		(*SoundEvent)(nil).Skip(r)
 	}
-	{
-		var t chat.Message
-		r.Legacy(&t)
-	}
+	r.SkipNBT()
 	r.Skip(4)
 	r.SkipVarInt()
 }
@@ -3381,10 +3338,7 @@ func (c Lock) Len() int {
 
 // Skip advances r over one Lock without building it.
 func (*Lock) Skip(r *wire.Reader) {
-	{
-		var t nbt.RawMessage
-		r.Legacy(packet.NBT(&t))
-	}
+	r.SkipNBT()
 }
 
 // ReadFrom decodes c from an io.Reader; see Decode.
@@ -3429,10 +3383,7 @@ func (*Lore) Skip(r *wire.Reader) {
 	{
 		n134 := r.Count(1)
 		for range n134 {
-			{
-				var t chat.Message
-				r.Legacy(&t)
-			}
+			r.SkipNBT()
 		}
 	}
 }
@@ -3488,10 +3439,7 @@ func (c MapDecorations) Len() int {
 
 // Skip advances r over one MapDecorations without building it.
 func (*MapDecorations) Skip(r *wire.Reader) {
-	{
-		var t nbt.RawMessage
-		r.Legacy(packet.NBT(&t))
-	}
+	r.SkipNBT()
 }
 
 // ReadFrom decodes c from an io.Reader; see Decode.
@@ -3826,16 +3774,10 @@ func (*PaintingVariantData) Skip(r *wire.Reader) {
 	r.SkipVarInt()
 	r.SkipString()
 	if r.Bool() {
-		{
-			var t chat.Message
-			r.Legacy(&t)
-		}
+		r.SkipNBT()
 	}
 	if r.Bool() {
-		{
-			var t chat.Message
-			r.Legacy(&t)
-		}
+		r.SkipNBT()
 	}
 }
 
@@ -4486,10 +4428,7 @@ func (c Recipes) Len() int {
 
 // Skip advances r over one Recipes without building it.
 func (*Recipes) Skip(r *wire.Reader) {
-	{
-		var t nbt.RawMessage
-		r.Legacy(packet.NBT(&t))
-	}
+	r.SkipNBT()
 }
 
 // ReadFrom decodes c from an io.Reader; see Decode.
@@ -5150,10 +5089,7 @@ func (*TrimMaterial) Skip(r *wire.Reader) {
 			(*TrimOverride)(nil).Skip(r)
 		}
 	}
-	{
-		var t chat.Message
-		r.Legacy(&t)
-	}
+	r.SkipNBT()
 }
 
 // ReadFrom decodes c from an io.Reader; see Decode.
@@ -5219,10 +5155,7 @@ func (c TrimPattern) Len() int {
 // Skip advances r over one TrimPattern without building it.
 func (*TrimPattern) Skip(r *wire.Reader) {
 	r.SkipString()
-	{
-		var t chat.Message
-		r.Legacy(&t)
-	}
+	r.SkipNBT()
 	r.Skip(1)
 }
 
@@ -5785,15 +5718,9 @@ func (c WrittenBookPage) Len() int {
 
 // Skip advances r over one WrittenBookPage without building it.
 func (*WrittenBookPage) Skip(r *wire.Reader) {
-	{
-		var t chat.Message
-		r.Legacy(&t)
-	}
+	r.SkipNBT()
 	if r.Bool() {
-		{
-			var t chat.Message
-			r.Legacy(&t)
-		}
+		r.SkipNBT()
 	}
 }
 

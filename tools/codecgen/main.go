@@ -563,11 +563,18 @@ func (g *gen) codec(t types.Type, tag, size string) (*codec, error) {
 			}
 		}
 	case "NBT":
-		return g.legacy(t, "packet.NBT(&%s)"), nil
+		c := g.legacy(t, "packet.NBT(&%s)")
+		c.skip = single(func(string) string { return "r.SkipNBT()" })
+		return c, nil
 	}
 
 	if named, ok := t.(*types.Named); ok {
 		obj := named.Obj()
+		if sk := g.skipOnly(named); sk != "" {
+			c := g.legacy(t, "&%s")
+			c.skip = single(func(string) string { return sk })
+			return c, nil
+		}
 		switch {
 		case g.pkgIs(obj.Pkg(), packetPath):
 			switch obj.Name() {
@@ -635,6 +642,24 @@ func (g *gen) codec(t types.Type, tag, size string) (*codec, error) {
 		return g.legacy(t, "&%s"), nil
 	}
 	return nil, fmt.Errorf("no codec for %s (tag %q)", g.typeStr(t), tag)
+}
+
+// skipOnly names the Reader call that finds the end of types whose codec stays
+// on the io bridge (reflection based NBT) but whose extent is cheap to find.
+func (g *gen) skipOnly(n *types.Named) string {
+	p := n.Obj().Pkg()
+	if p == nil {
+		return ""
+	}
+	switch {
+	case g.pkgIs(p, "/pkg/mc/chat") && n.Obj().Name() == "Message":
+		return "r.SkipNBT()"
+	case g.pkgIs(p, "/pkg/mc/chat") && n.Obj().Name() == "JsonMessage":
+		return "r.SkipString()"
+	case g.pkgIs(p, "/pkg/mc/nbt") && n.Obj().Name() == "RawMessage":
+		return "r.SkipNBT()"
+	}
+	return ""
 }
 
 func (g *gen) isByteSlice(t types.Type) bool {

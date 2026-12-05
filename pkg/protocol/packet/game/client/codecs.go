@@ -3,10 +3,8 @@
 package client
 
 import (
-	"github.com/KonjacBot/minego/v2/pkg/mc/chat"
 	"github.com/KonjacBot/minego/v2/pkg/mc/chat/sign"
 	"github.com/KonjacBot/minego/v2/pkg/mc/level"
-	"github.com/KonjacBot/minego/v2/pkg/mc/nbt"
 	"github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
 	"github.com/KonjacBot/minego/v2/pkg/mc/wire"
 	"github.com/KonjacBot/minego/v2/pkg/mc/yggdrasil/user"
@@ -284,10 +282,7 @@ func (c BlockEntityData) Len() int {
 func (*BlockEntityData) Skip(r *wire.Reader) {
 	r.Skip(8)
 	r.SkipVarInt()
-	{
-		var t nbt.RawMessage
-		r.Legacy(packet.NBT(&t))
-	}
+	r.SkipNBT()
 }
 
 // ReadFrom decodes c from an io.Reader; see Decode.
@@ -427,10 +422,7 @@ func (c BossEventOpAdd) Len() int {
 
 // Skip advances r over one BossEventOpAdd without building it.
 func (*BossEventOpAdd) Skip(r *wire.Reader) {
-	{
-		var t chat.Message
-		r.Legacy(&t)
-	}
+	r.SkipNBT()
 	r.Skip(4)
 	r.SkipVarInt()
 	r.SkipVarInt()
@@ -511,10 +503,7 @@ func (c BossEventOpUpdateName) Len() int {
 
 // Skip advances r over one BossEventOpUpdateName without building it.
 func (*BossEventOpUpdateName) Skip(r *wire.Reader) {
-	{
-		var t chat.Message
-		r.Legacy(&t)
-	}
+	r.SkipNBT()
 }
 
 // ReadFrom decodes c from an io.Reader; see Decode.
@@ -830,10 +819,7 @@ func (c CommandSuggestionsMatch) Len() int {
 func (*CommandSuggestionsMatch) Skip(r *wire.Reader) {
 	r.SkipString()
 	if r.Bool() {
-		{
-			var t chat.Message
-			r.Legacy(&t)
-		}
+		r.SkipNBT()
 	}
 }
 
@@ -935,10 +921,10 @@ func (c *SetContainerContent) Decode(r *wire.Reader) {
 	} else {
 		c.Slots = make([]slot.Slot, n12)
 		for i11 := range c.Slots {
-			r.Legacy(&c.Slots[i11])
+			c.Slots[i11].Decode(r)
 		}
 	}
-	r.Legacy(&c.CarriedItem)
+	c.CarriedItem.Decode(r)
 }
 
 // Encode writes SetContainerContent to w.
@@ -947,9 +933,9 @@ func (c SetContainerContent) Encode(w *wire.Writer) {
 	w.VarInt(c.StateID)
 	w.VarInt(int32(len(c.Slots)))
 	for i13 := range c.Slots {
-		w.Legacy(&c.Slots[i13])
+		c.Slots[i13].Encode(w)
 	}
-	w.Legacy(&c.CarriedItem)
+	c.CarriedItem.Encode(w)
 }
 
 // Len is the encoded size of SetContainerContent.
@@ -959,9 +945,9 @@ func (c SetContainerContent) Len() int {
 	n += wire.VarIntLen(c.StateID)
 	n += wire.VarIntLen(int32(len(c.Slots)))
 	for i14 := range c.Slots {
-		n += wire.LegacyLen(&c.Slots[i14])
+		n += c.Slots[i14].Len()
 	}
-	n += wire.LegacyLen(&c.CarriedItem)
+	n += c.CarriedItem.Len()
 	return n
 }
 
@@ -972,16 +958,10 @@ func (*SetContainerContent) Skip(r *wire.Reader) {
 	{
 		n15 := r.Count(1)
 		for range n15 {
-			{
-				var t slot.Slot
-				r.Legacy(&t)
-			}
+			(*slot.Slot)(nil).Skip(r)
 		}
 	}
-	{
-		var t slot.Slot
-		r.Legacy(&t)
-	}
+	(*slot.Slot)(nil).Skip(r)
 }
 
 // ReadFrom decodes c from an io.Reader; see Decode.
@@ -1027,7 +1007,7 @@ func (c *ContainerSetSlot) Decode(r *wire.Reader) {
 	c.ContainerID = r.VarInt()
 	c.StateID = r.VarInt()
 	c.Slot = r.Int16()
-	r.Legacy(&c.ItemStack)
+	c.ItemStack.Decode(r)
 }
 
 // Encode writes ContainerSetSlot to w.
@@ -1035,7 +1015,7 @@ func (c ContainerSetSlot) Encode(w *wire.Writer) {
 	w.VarInt(c.ContainerID)
 	w.VarInt(c.StateID)
 	w.Int16(c.Slot)
-	w.Legacy(&c.ItemStack)
+	c.ItemStack.Encode(w)
 }
 
 // Len is the encoded size of ContainerSetSlot.
@@ -1043,7 +1023,7 @@ func (c ContainerSetSlot) Len() int {
 	n := 2
 	n += wire.VarIntLen(c.ContainerID)
 	n += wire.VarIntLen(c.StateID)
-	n += wire.LegacyLen(&c.ItemStack)
+	n += c.ItemStack.Len()
 	return n
 }
 
@@ -1052,10 +1032,7 @@ func (*ContainerSetSlot) Skip(r *wire.Reader) {
 	r.SkipVarInt()
 	r.SkipVarInt()
 	r.Skip(2)
-	{
-		var t slot.Slot
-		r.Legacy(&t)
-	}
+	(*slot.Slot)(nil).Skip(r)
 }
 
 // ReadFrom decodes c from an io.Reader; see Decode.
@@ -1467,10 +1444,7 @@ func (c Disconnect) Len() int {
 
 // Skip advances r over one Disconnect without building it.
 func (*Disconnect) Skip(r *wire.Reader) {
-	{
-		var t chat.Message
-		r.Legacy(&t)
-	}
+	r.SkipNBT()
 }
 
 // ReadFrom decodes c from an io.Reader; see Decode.
@@ -1501,10 +1475,7 @@ func (c DisguisedChat) Len() int {
 
 // Skip advances r over one DisguisedChat without building it.
 func (*DisguisedChat) Skip(r *wire.Reader) {
-	{
-		var t chat.Message
-		r.Legacy(&t)
-	}
+	r.SkipNBT()
 	r.SkipString()
 }
 
@@ -2411,10 +2382,7 @@ func (*MapIcon) Skip(r *wire.Reader) {
 	r.Skip(1)
 	r.Skip(1)
 	if r.Bool() {
-		{
-			var t chat.Message
-			r.Legacy(&t)
-		}
+		r.SkipNBT()
 	}
 }
 
@@ -2461,7 +2429,7 @@ func (c MapData) WriteTo(w io.Writer) (int64, error) { return wire.WriteTo(w, c)
 // Decode reads TradeOption from r.
 func (c *TradeOption) Decode(r *wire.Reader) {
 	r.Legacy(&c.Input)
-	r.Legacy(&c.Output)
+	c.Output.Decode(r)
 	c.HasSecondInput = r.Bool()
 	if c.HasSecondInput {
 		r.Legacy(&c.SecondInput)
@@ -2478,7 +2446,7 @@ func (c *TradeOption) Decode(r *wire.Reader) {
 // Encode writes TradeOption to w.
 func (c TradeOption) Encode(w *wire.Writer) {
 	w.Legacy(&c.Input)
-	w.Legacy(&c.Output)
+	c.Output.Encode(w)
 	w.Bool(c.HasSecondInput)
 	if c.HasSecondInput {
 		w.Legacy(&c.SecondInput)
@@ -2496,7 +2464,7 @@ func (c TradeOption) Encode(w *wire.Writer) {
 func (c TradeOption) Len() int {
 	n := 26
 	n += wire.LegacyLen(&c.Input)
-	n += wire.LegacyLen(&c.Output)
+	n += c.Output.Len()
 	if c.HasSecondInput {
 		n += wire.LegacyLen(&c.SecondInput)
 	}
@@ -2509,10 +2477,7 @@ func (*TradeOption) Skip(r *wire.Reader) {
 		var t slot.TradeSlot
 		r.Legacy(&t)
 	}
-	{
-		var t slot.Slot
-		r.Legacy(&t)
-	}
+	(*slot.Slot)(nil).Skip(r)
 	var v_HasSecondInput bool
 	v_HasSecondInput = r.Bool()
 	if v_HasSecondInput {
@@ -2922,10 +2887,7 @@ func (c OpenScreen) Len() int {
 func (*OpenScreen) Skip(r *wire.Reader) {
 	r.SkipVarInt()
 	r.SkipVarInt()
-	{
-		var t chat.Message
-		r.Legacy(&t)
-	}
+	r.SkipNBT()
 }
 
 // ReadFrom decodes c from an io.Reader; see Decode.
@@ -3130,10 +3092,7 @@ func (c CombatDeath) Len() int {
 // Skip advances r over one CombatDeath without building it.
 func (*CombatDeath) Skip(r *wire.Reader) {
 	r.SkipVarInt()
-	{
-		var t chat.Message
-		r.Legacy(&t)
-	}
+	r.SkipNBT()
 }
 
 // ReadFrom decodes c from an io.Reader; see Decode.
@@ -3420,10 +3379,7 @@ func (c PlayerInfoUpdateDisplayName) Len() int {
 // Skip advances r over one PlayerInfoUpdateDisplayName without building it.
 func (*PlayerInfoUpdateDisplayName) Skip(r *wire.Reader) {
 	if r.Bool() {
-		{
-			var t chat.Message
-			r.Legacy(&t)
-		}
+		r.SkipNBT()
 	}
 }
 
@@ -4217,10 +4173,7 @@ func (*AddResourcePack) Skip(r *wire.Reader) {
 	var v_HasPromptMessage bool
 	v_HasPromptMessage = r.Bool()
 	if v_HasPromptMessage {
-		{
-			var t chat.Message
-			r.Legacy(&t)
-		}
+		r.SkipNBT()
 	}
 }
 
@@ -4412,10 +4365,7 @@ func (c ServerData) Len() int {
 
 // Skip advances r over one ServerData without building it.
 func (*ServerData) Skip(r *wire.Reader) {
-	{
-		var t chat.Message
-		r.Legacy(&t)
-	}
+	r.SkipNBT()
 	var v_HasIcon bool
 	v_HasIcon = r.Bool()
 	if v_HasIcon {
@@ -4477,10 +4427,7 @@ func (*ServerLinkData) Skip(r *wire.Reader) {
 		r.SkipVarInt()
 	}
 	if !v_IsBuiltin {
-		{
-			var t chat.Message
-			r.Legacy(&t)
-		}
+		r.SkipNBT()
 	}
 	r.SkipString()
 }
@@ -4557,10 +4504,7 @@ func (c SetActionBarText) Len() int {
 
 // Skip advances r over one SetActionBarText without building it.
 func (*SetActionBarText) Skip(r *wire.Reader) {
-	{
-		var t chat.Message
-		r.Legacy(&t)
-	}
+	r.SkipNBT()
 }
 
 // ReadFrom decodes c from an io.Reader; see Decode.
@@ -4804,27 +4748,24 @@ func (c SetRenderDistance) WriteTo(w io.Writer) (int64, error) { return wire.Wri
 
 // Decode reads SetCursorItem from r.
 func (c *SetCursorItem) Decode(r *wire.Reader) {
-	r.Legacy(&c.CarriedItem)
+	c.CarriedItem.Decode(r)
 }
 
 // Encode writes SetCursorItem to w.
 func (c SetCursorItem) Encode(w *wire.Writer) {
-	w.Legacy(&c.CarriedItem)
+	c.CarriedItem.Encode(w)
 }
 
 // Len is the encoded size of SetCursorItem.
 func (c SetCursorItem) Len() int {
 	n := 0
-	n += wire.LegacyLen(&c.CarriedItem)
+	n += c.CarriedItem.Len()
 	return n
 }
 
 // Skip advances r over one SetCursorItem without building it.
 func (*SetCursorItem) Skip(r *wire.Reader) {
-	{
-		var t slot.Slot
-		r.Legacy(&t)
-	}
+	(*slot.Slot)(nil).Skip(r)
 }
 
 // ReadFrom decodes c from an io.Reader; see Decode.
@@ -5172,10 +5113,7 @@ func (c ObjectivesData) Len() int {
 
 // Skip advances r over one ObjectivesData without building it.
 func (*ObjectivesData) Skip(r *wire.Reader) {
-	{
-		var t chat.Message
-		r.Legacy(&t)
-	}
+	r.SkipNBT()
 	var v_HasNumberFormat bool
 	v_HasNumberFormat = r.Bool()
 	if v_HasNumberFormat {
@@ -5299,30 +5237,27 @@ func (c SetPassengers) WriteTo(w io.Writer) (int64, error) { return wire.WriteTo
 // Decode reads SetPlayerInventory from r.
 func (c *SetPlayerInventory) Decode(r *wire.Reader) {
 	c.Slot = r.VarInt()
-	r.Legacy(&c.Data)
+	c.Data.Decode(r)
 }
 
 // Encode writes SetPlayerInventory to w.
 func (c SetPlayerInventory) Encode(w *wire.Writer) {
 	w.VarInt(c.Slot)
-	w.Legacy(&c.Data)
+	c.Data.Encode(w)
 }
 
 // Len is the encoded size of SetPlayerInventory.
 func (c SetPlayerInventory) Len() int {
 	n := 0
 	n += wire.VarIntLen(c.Slot)
-	n += wire.LegacyLen(&c.Data)
+	n += c.Data.Len()
 	return n
 }
 
 // Skip advances r over one SetPlayerInventory without building it.
 func (*SetPlayerInventory) Skip(r *wire.Reader) {
 	r.SkipVarInt()
-	{
-		var t slot.Slot
-		r.Legacy(&t)
-	}
+	(*slot.Slot)(nil).Skip(r)
 }
 
 // ReadFrom decodes c from an io.Reader; see Decode.
@@ -5485,18 +5420,9 @@ func (c UpdateTeamsCreateTeam) Len() int {
 
 // Skip advances r over one UpdateTeamsCreateTeam without building it.
 func (*UpdateTeamsCreateTeam) Skip(r *wire.Reader) {
-	{
-		var t chat.Message
-		r.Legacy(&t)
-	}
-	{
-		var t chat.Message
-		r.Legacy(&t)
-	}
-	{
-		var t chat.Message
-		r.Legacy(&t)
-	}
+	r.SkipNBT()
+	r.SkipNBT()
+	r.SkipNBT()
 	r.SkipVarInt()
 	r.SkipVarInt()
 	if r.Bool() {
@@ -5585,18 +5511,9 @@ func (c UpdateTeamsUpdateTeam) Len() int {
 
 // Skip advances r over one UpdateTeamsUpdateTeam without building it.
 func (*UpdateTeamsUpdateTeam) Skip(r *wire.Reader) {
-	{
-		var t chat.Message
-		r.Legacy(&t)
-	}
-	{
-		var t chat.Message
-		r.Legacy(&t)
-	}
-	{
-		var t chat.Message
-		r.Legacy(&t)
-	}
+	r.SkipNBT()
+	r.SkipNBT()
+	r.SkipNBT()
 	r.SkipVarInt()
 	r.SkipVarInt()
 	if r.Bool() {
@@ -5744,16 +5661,10 @@ func (*ScoreNumberFormat) Skip(r *wire.Reader) {
 	var v_NumberFormat int32
 	v_NumberFormat = r.Int32()
 	if v_NumberFormat == 1 {
-		{
-			var t nbt.RawMessage
-			r.Legacy(packet.NBT(&t))
-		}
+		r.SkipNBT()
 	}
 	if v_NumberFormat == 2 {
-		{
-			var t chat.Message
-			r.Legacy(&t)
-		}
+		r.SkipNBT()
 	}
 }
 
@@ -5816,10 +5727,7 @@ func (*UpdateScore) Skip(r *wire.Reader) {
 	var v_HasDisplayName bool
 	v_HasDisplayName = r.Bool()
 	if v_HasDisplayName {
-		{
-			var t chat.Message
-			r.Legacy(&t)
-		}
+		r.SkipNBT()
 	}
 	var v_HasScoreFormat bool
 	v_HasScoreFormat = r.Bool()
@@ -5881,10 +5789,7 @@ func (c SetSubtitleText) Len() int {
 
 // Skip advances r over one SetSubtitleText without building it.
 func (*SetSubtitleText) Skip(r *wire.Reader) {
-	{
-		var t chat.Message
-		r.Legacy(&t)
-	}
+	r.SkipNBT()
 }
 
 // ReadFrom decodes c from an io.Reader; see Decode.
@@ -6028,10 +5933,7 @@ func (c SetTitleText) Len() int {
 
 // Skip advances r over one SetTitleText without building it.
 func (*SetTitleText) Skip(r *wire.Reader) {
-	{
-		var t chat.Message
-		r.Legacy(&t)
-	}
+	r.SkipNBT()
 }
 
 // ReadFrom decodes c from an io.Reader; see Decode.
@@ -6103,10 +6005,7 @@ func (*ShowDialog) Skip(r *wire.Reader) {
 	var v_DialogID int32
 	v_DialogID = r.VarInt()
 	if v_DialogID == 0 {
-		{
-			var t nbt.RawMessage
-			r.Legacy(packet.NBT(&t))
-		}
+		r.SkipNBT()
 	}
 }
 
@@ -6348,10 +6247,7 @@ func (c SystemChatMessage) Len() int {
 
 // Skip advances r over one SystemChatMessage without building it.
 func (*SystemChatMessage) Skip(r *wire.Reader) {
-	{
-		var t chat.Message
-		r.Legacy(&t)
-	}
+	r.SkipNBT()
 	r.Skip(1)
 }
 
@@ -6383,14 +6279,8 @@ func (c SetTabListHeaderAndFooter) Len() int {
 
 // Skip advances r over one SetTabListHeaderAndFooter without building it.
 func (*SetTabListHeaderAndFooter) Skip(r *wire.Reader) {
-	{
-		var t chat.Message
-		r.Legacy(&t)
-	}
-	{
-		var t chat.Message
-		r.Legacy(&t)
-	}
+	r.SkipNBT()
+	r.SkipNBT()
 }
 
 // ReadFrom decodes c from an io.Reader; see Decode.
@@ -6422,10 +6312,7 @@ func (c TagQueryResponse) Len() int {
 // Skip advances r over one TagQueryResponse without building it.
 func (*TagQueryResponse) Skip(r *wire.Reader) {
 	r.SkipVarInt()
-	{
-		var t nbt.RawMessage
-		r.Legacy(packet.NBT(&t))
-	}
+	r.SkipNBT()
 }
 
 // ReadFrom decodes c from an io.Reader; see Decode.
@@ -6576,10 +6463,7 @@ func (c TestInstanceBlockStatus) Len() int {
 
 // Skip advances r over one TestInstanceBlockStatus without building it.
 func (*TestInstanceBlockStatus) Skip(r *wire.Reader) {
-	{
-		var t chat.Message
-		r.Legacy(&t)
-	}
+	r.SkipNBT()
 	var v_HasSize bool
 	v_HasSize = r.Bool()
 	if v_HasSize {
@@ -6692,7 +6576,7 @@ func (c Transfer) WriteTo(w io.Writer) (int64, error) { return wire.WriteTo(w, c
 func (c *AdvancementDisplay) Decode(r *wire.Reader) {
 	r.Legacy(&c.Title)
 	r.Legacy(&c.Description)
-	r.Legacy(&c.Icon)
+	c.Icon.Decode(r)
 	c.FrameType = r.VarInt()
 	r.Legacy(&c.Flag)
 	c.X = r.Float32()
@@ -6703,7 +6587,7 @@ func (c *AdvancementDisplay) Decode(r *wire.Reader) {
 func (c AdvancementDisplay) Encode(w *wire.Writer) {
 	w.Legacy(&c.Title)
 	w.Legacy(&c.Description)
-	w.Legacy(&c.Icon)
+	c.Icon.Encode(w)
 	w.VarInt(c.FrameType)
 	w.Legacy(&c.Flag)
 	w.Float32(c.X)
@@ -6715,7 +6599,7 @@ func (c AdvancementDisplay) Len() int {
 	n := 8
 	n += wire.LegacyLen(&c.Title)
 	n += wire.LegacyLen(&c.Description)
-	n += wire.LegacyLen(&c.Icon)
+	n += c.Icon.Len()
 	n += wire.VarIntLen(c.FrameType)
 	n += wire.LegacyLen(&c.Flag)
 	return n
@@ -6723,18 +6607,9 @@ func (c AdvancementDisplay) Len() int {
 
 // Skip advances r over one AdvancementDisplay without building it.
 func (*AdvancementDisplay) Skip(r *wire.Reader) {
-	{
-		var t chat.Message
-		r.Legacy(&t)
-	}
-	{
-		var t chat.Message
-		r.Legacy(&t)
-	}
-	{
-		var t slot.Slot
-		r.Legacy(&t)
-	}
+	r.SkipNBT()
+	r.SkipNBT()
+	(*slot.Slot)(nil).Skip(r)
 	r.SkipVarInt()
 	{
 		var t AdvancementDisplayFlag

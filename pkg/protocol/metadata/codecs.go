@@ -3,7 +3,6 @@
 package metadata
 
 import (
-	"github.com/KonjacBot/minego/v2/pkg/mc/nbt"
 	"github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
 	"github.com/KonjacBot/minego/v2/pkg/mc/wire"
 	"github.com/KonjacBot/minego/v2/pkg/mc/yggdrasil/user"
@@ -63,10 +62,7 @@ func (c NBT) Len() int {
 
 // Skip advances r over one NBT without building it.
 func (*NBT) Skip(r *wire.Reader) {
-	{
-		var t nbt.RawMessage
-		r.Legacy(packet.NBT(&t))
-	}
+	r.SkipNBT()
 }
 
 // ReadFrom decodes c from an io.Reader; see Decode.

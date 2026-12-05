@@ -294,3 +294,54 @@ func TestAdaptersMatchWire(t *testing.T) {
 		}
 	}
 }
+
+func TestSkipNBT(t *testing.T) {
+	type inner struct {
+		Name  string
+		Count int32
+		Tags  []string
+	}
+	tests := []struct {
+		name string
+		v    any
+	}{
+		{"string", "hello"},
+		{"compound", struct {
+			A int8
+			B int64
+			C []int32
+			D []inner
+			E map[string]int16
+			F []byte
+			G float64
+		}{1, 2, []int32{1, 2, 3}, []inner{{"a", 1, []string{"x"}}, {"b", 2, nil}}, map[string]int16{"k": 5}, []byte{1, 2}, 1.5}},
+		{"empty compound", struct{}{}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			data := append(encoded(t, pk.NBT(tt.v)), 0xEE)
+			r := wire.NewReader(data)
+			r.SkipNBT()
+			if r.Err() != nil || r.Len() != 1 {
+				t.Fatalf("SkipNBT stopped with %d left (err %v), want 1", r.Len(), r.Err())
+			}
+			for cut := 1; cut < len(data)-1; cut++ {
+				r := wire.NewReader(data[:cut])
+				r.SkipNBT()
+				if r.Err() == nil {
+					t.Fatalf("cut at %d of %d: no error", cut, len(data)-1)
+				}
+			}
+		})
+	}
+	r := wire.NewReader([]byte{0, 9})
+	r.SkipNBT()
+	if r.Err() != nil || r.Len() != 1 {
+		t.Fatalf("lone TAG_End: %d left (%v)", r.Len(), r.Err())
+	}
+	r = wire.NewReader([]byte{99})
+	r.SkipNBT()
+	if r.Err() == nil {
+		t.Fatal("unknown tag must fail")
+	}
+}

@@ -104,6 +104,15 @@ func (r *Reader) Fail(err error) {
 	r.src = nil
 }
 
+// Replace swaps the recorded failure for err, which should wrap it: decoders
+// use it to add context (which component of which item) to what a nested
+// read reported.
+func (r *Reader) Replace(err error) {
+	if r.err != nil && err != nil {
+		r.err = err
+	}
+}
+
 // Failf is Fail with a formatted message.
 func (r *Reader) Failf(format string, args ...any) {
 	if r.err == nil {
@@ -356,6 +365,92 @@ func (r *Reader) SkipVarLong() {
 
 // SkipString advances over a length-prefixed string or byte array.
 func (r *Reader) SkipString() { r.Skip(r.Count(1)) }
+
+// SkipNBT advances over one NBT value in the network format (a root tag with
+// no name; a lone TAG_End is an empty value), walking only the tag structure.
+func (r *Reader) SkipNBT() {
+	t := r.Uint8()
+	if t == 0 || r.err != nil {
+		return
+	}
+	r.skipNBT(t, 0)
+}
+
+const maxNBTDepth = 512
+
+func (r *Reader) skipNBT(t byte, depth int) {
+	if depth > maxNBTDepth {
+		r.Failf("NBT nested deeper than %d", maxNBTDepth)
+		return
+	}
+	switch t {
+	case 1:
+		r.Skip(1)
+	case 2:
+		r.Skip(2)
+	case 3, 5:
+		r.Skip(4)
+	case 4, 6:
+		r.Skip(8)
+	case 7: // byte array
+		r.Skip(r.nbtLen())
+	case 8: // string
+		r.Skip(int(r.Uint16()))
+	case 9: // list
+		elem := r.Uint8()
+		n := r.nbtLen()
+		if n > 0 && elem == 0 {
+			r.Failf("NBT list of %d TAG_End", n)
+			return
+		}
+		switch elem {
+		case 1:
+			r.Skip(n)
+		case 2:
+			r.Skip(n * 2)
+		case 3, 5:
+			r.Skip(n * 4)
+		case 4, 6:
+			r.Skip(n * 8)
+		default:
+			for range n {
+				if r.err != nil {
+					return
+				}
+				r.skipNBT(elem, depth+1)
+			}
+		}
+	case 10: // compound
+		for r.err == nil {
+			tt := r.Uint8()
+			if tt == 0 {
+				return
+			}
+			r.Skip(int(r.Uint16())) // name
+			r.skipNBT(tt, depth+1)
+		}
+	case 11:
+		r.Skip(r.nbtLen() * 4)
+	case 12:
+		r.Skip(r.nbtLen() * 8)
+	default:
+		r.Failf("unknown NBT tag type %d", t)
+	}
+}
+
+// nbtLen reads an int32 element count and rejects negative or absurd values
+// (every element takes at least one byte, so it cannot exceed what is left).
+func (r *Reader) nbtLen() int {
+	n := r.Int32()
+	if r.err != nil {
+		return 0
+	}
+	if n < 0 || (r.src == nil && int(n) > len(r.buf)-r.off) {
+		r.Failf("NBT length %d out of range", n)
+		return 0
+	}
+	return int(n)
+}
 
 // Read implements io.Reader so decoders written against io.Reader (the
 // hand-written types that predate this package) can run on a Reader.

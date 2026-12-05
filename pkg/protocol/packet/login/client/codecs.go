@@ -3,7 +3,6 @@
 package client
 
 import (
-	"github.com/KonjacBot/minego/v2/pkg/mc/chat"
 	"github.com/KonjacBot/minego/v2/pkg/mc/wire"
 	"github.com/KonjacBot/minego/v2/pkg/protocol"
 	"io"
@@ -159,10 +158,7 @@ func (c LoginLoginDisconnect) Len() int {
 
 // Skip advances r over one LoginLoginDisconnect without building it.
 func (*LoginLoginDisconnect) Skip(r *wire.Reader) {
-	{
-		var t chat.JsonMessage
-		r.Legacy(&t)
-	}
+	r.SkipString()
 }
 
 // ReadFrom decodes c from an io.Reader; see Decode.

@@ -4,12 +4,12 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"log/slog"
+	"slices"
 	"sort"
 	"strings"
 
 	"github.com/KonjacBot/minego/v2/pkg/mc/level/item"
-	pk "github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
+	"github.com/KonjacBot/minego/v2/pkg/mc/wire"
 )
 
 type Slot struct {
@@ -53,147 +53,186 @@ func (s Slot) String() string {
 	return baseItem
 }
 
-func (s Slot) WriteTo(w io.Writer) (n int64, err error) {
-	temp, err := pk.VarInt(s.Count).WriteTo(w)
-	n += temp
-	if err != nil {
-		return n, err
-	}
-	if s.Count < 0 {
-		return n, errors.New("slot count less than zero")
-	}
-	if s.Count == 0 {
-		return n, nil
-	}
-	temp, err = pk.VarInt(s.ItemID).WriteTo(w)
-	n += temp
-	if err != nil {
-		return n, err
-	}
-
-	temp, err = pk.VarInt(len(s.AddComponent)).WriteTo(w)
-	n += temp
-	if err != nil {
-		return n, err
-	}
-
-	temp, err = pk.VarInt(len(s.RemoveComponent)).WriteTo(w)
-	n += temp
-	if err != nil {
-		return n, err
-	}
-
-	componentIDs := make([]int, 0, len(s.AddComponent))
-	for id := range s.AddComponent {
-		componentIDs = append(componentIDs, int(id))
-	}
-	sort.Ints(componentIDs)
-	for _, componentID := range componentIDs {
-		id := int32(componentID)
-		c := s.AddComponent[id]
-		if c == nil {
-			return n, fmt.Errorf("slot component %d is nil", id)
-		}
-		temp, err = pk.VarInt(id).WriteTo(w)
-		n += temp
-		if err != nil {
-			return n, err
-		}
-		temp, err = c.WriteTo(w)
-		n += temp
-		if err != nil {
-			return n, err
-		}
-	}
-
-	for _, id := range s.RemoveComponent {
-		temp, err = pk.VarInt(id).WriteTo(w)
-		n += temp
-		if err != nil {
-			return n, err
-		}
-	}
-	return n, nil
-}
-
-func (s *Slot) ReadFrom(r io.Reader) (n int64, err error) {
+// Decode reads a slot: a count, and only when the count is positive the item
+// and its component changes.
+func (s *Slot) Decode(r *wire.Reader) {
 	*s = Slot{}
-	temp, err := (*pk.VarInt)(&s.Count).ReadFrom(r)
-	n += temp
-	if err != nil {
-		return n, err
+	s.Count = r.VarInt()
+	if r.Err() != nil {
+		return
 	}
 	if s.Count < 0 {
-		return n, errors.New("slot count less than zero")
+		r.Fail(errors.New("slot count less than zero"))
+		return
 	}
 	if s.Count == 0 {
-		return n, nil
+		return
 	}
-
-	var itemID int32
-	temp, err = (*pk.VarInt)(&itemID).ReadFrom(r)
-	n += temp
-	if err != nil {
-		return n, err
-	}
-
-	s.ItemID = item.ID(itemID)
-
-	addLens := int32(0)
-	temp, err = (*pk.VarInt)(&addLens).ReadFrom(r)
-	n += temp
-	if err != nil {
-		return n, err
-	}
-
-	removeLens := int32(0)
-	temp, err = (*pk.VarInt)(&removeLens).ReadFrom(r)
-	n += temp
-	if err != nil {
-		return n, err
+	s.ItemID = item.ID(r.VarInt())
+	addLens := r.VarInt()
+	removeLens := r.VarInt()
+	if r.Err() != nil {
+		return
 	}
 	if addLens < 0 || removeLens < 0 {
-		return n, errors.New("slot component count less than zero")
+		r.Fail(errors.New("slot component count less than zero"))
+		return
 	}
-	if addLens > 32767 || removeLens > 32767 {
-		return n, errors.New("slot component count greater than 32767")
+	if addLens > maxSlotComponents || removeLens > maxSlotComponents {
+		r.Fail(errors.New("slot component count greater than 32767"))
+		return
 	}
-
-	var id int32
 	if addLens > 0 {
-		s.AddComponent = make(map[int32]Component)
+		s.AddComponent = make(map[int32]Component, addLens)
 	}
 	for i := int32(0); i < addLens; i++ {
-		temp, err = (*pk.VarInt)(&id).ReadFrom(r)
-		n += temp
-		if err != nil {
-			return n, err
+		id := r.VarInt()
+		if r.Err() != nil {
+			return
 		}
 		c := ComponentFromID(int(id))
 		if c == nil {
-			return n, fmt.Errorf("unknown slot component id %d", id)
+			r.Failf("unknown slot component id %d", id)
+			return
 		}
-
-		temp, err = c.ReadFrom(r)
-		n += temp
-		if err != nil {
+		if d, ok := c.(wire.Decoder); ok {
+			d.Decode(r)
+		} else {
+			r.Legacy(c)
+		}
+		if err := r.Err(); err != nil {
 			previous := make([]int, 0, len(s.AddComponent))
 			for previousID := range s.AddComponent {
 				previous = append(previous, int(previousID))
 			}
 			sort.Ints(previous)
-			slog.Error("read slot item %d component %d/%d: %d (%s), after %v: %w", "itemid", s.ItemID, "component", i+1, "len", addLens, "id", id, "cid", c.ID(), "previuos", previous, "err", err)
-			return n, fmt.Errorf("read slot item %d component %d/%d: %d (%s), after %v: %w", s.ItemID, i+1, addLens, id, c.ID(), previous, err)
+			s.failComponent(r, i, addLens, id, c, previous, err)
+			return
 		}
-		s.AddComponent[int32(id)] = c
+		s.AddComponent[id] = c
 	}
-	for i := int32(0); i < removeLens; i++ {
-		temp, err = (*pk.VarInt)(&id).ReadFrom(r)
-		n += temp
-		if err != nil {
-			return n, err
+	if removeLens > 0 {
+		s.RemoveComponent = make([]int32, removeLens)
+		for i := range s.RemoveComponent {
+			s.RemoveComponent[i] = r.VarInt()
 		}
-		s.RemoveComponent = append(s.RemoveComponent, id)
 	}
-	return n, nil
 }
+
+const maxSlotComponents = 32767
+
+// failComponent replaces the reader's error with one that says which
+// component of which item broke. The reader keeps the first error, so the
+// message is built on a fresh failure state.
+func (s *Slot) failComponent(r *wire.Reader, i, total, id int32, c Component, previous []int, err error) {
+	r.Replace(fmt.Errorf("read slot item %d component %d/%d: %d (%s), after %v: %w", s.ItemID, i+1, total, id, c.ID(), previous, err))
+}
+
+// Encode writes the slot. Components go out in id order so the bytes do not
+// depend on map iteration.
+func (s Slot) Encode(w *wire.Writer) {
+	if s.Count < 0 {
+		w.Fail(errors.New("slot count less than zero"))
+		return
+	}
+	w.VarInt(s.Count)
+	if s.Count == 0 {
+		return
+	}
+	w.VarInt(int32(s.ItemID))
+	w.VarInt(int32(len(s.AddComponent)))
+	w.VarInt(int32(len(s.RemoveComponent)))
+	var buf [8]int32
+	ids := buf[:0]
+	for id := range s.AddComponent {
+		ids = append(ids, id)
+	}
+	slices.Sort(ids)
+	for _, id := range ids {
+		c := s.AddComponent[id]
+		if c == nil {
+			w.Fail(fmt.Errorf("slot component %d is nil", id))
+			return
+		}
+		w.VarInt(id)
+		if e, ok := c.(wire.Encoder); ok {
+			e.Encode(w)
+		} else {
+			w.Legacy(c)
+		}
+	}
+	for _, id := range s.RemoveComponent {
+		w.VarInt(id)
+	}
+}
+
+// Len is the encoded size.
+func (s Slot) Len() int {
+	n := wire.VarIntLen(s.Count)
+	if s.Count <= 0 {
+		return n
+	}
+	n += wire.VarIntLen(int32(s.ItemID)) + wire.VarIntLen(int32(len(s.AddComponent))) + wire.VarIntLen(int32(len(s.RemoveComponent)))
+	for id, c := range s.AddComponent {
+		n += wire.VarIntLen(id)
+		if e, ok := c.(wire.Encoder); ok {
+			n += e.Len()
+		} else if c != nil {
+			n += wire.LegacyLen(c)
+		}
+	}
+	for _, id := range s.RemoveComponent {
+		n += wire.VarIntLen(id)
+	}
+	return n
+}
+
+// Skip advances r over one slot without building its components: this is how
+// a relay finds where a slot ends.
+func (*Slot) Skip(r *wire.Reader) {
+	count := r.VarInt()
+	if r.Err() != nil || count <= 0 {
+		if count < 0 {
+			r.Fail(errors.New("slot count less than zero"))
+		}
+		return
+	}
+	r.SkipVarInt()
+	addLens, removeLens := r.VarInt(), r.VarInt()
+	if r.Err() != nil {
+		return
+	}
+	if addLens < 0 || removeLens < 0 || addLens > maxSlotComponents || removeLens > maxSlotComponents {
+		r.Fail(errors.New("slot component count out of range"))
+		return
+	}
+	for range addLens {
+		id := int(r.VarInt())
+		if r.Err() != nil {
+			return
+		}
+		if id >= 0 && id < len(skippers) && skippers[id] != nil {
+			skippers[id].Skip(r)
+			continue
+		}
+		c := ComponentFromID(id)
+		if c == nil {
+			r.Failf("unknown slot component id %d", id)
+			return
+		}
+		if d, ok := c.(wire.Decoder); ok {
+			d.Decode(r)
+		} else {
+			r.Legacy(c)
+		}
+	}
+	for range removeLens {
+		r.SkipVarInt()
+	}
+}
+
+// ReadFrom implements io.ReaderFrom on top of Decode.
+func (s *Slot) ReadFrom(r io.Reader) (int64, error) { return wire.ReadFrom(r, s) }
+
+// WriteTo implements io.WriterTo on top of Encode.
+func (s Slot) WriteTo(w io.Writer) (int64, error) { return wire.WriteTo(w, s) }

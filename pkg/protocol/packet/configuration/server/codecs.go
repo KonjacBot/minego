@@ -3,7 +3,6 @@
 package server
 
 import (
-	"github.com/KonjacBot/minego/v2/pkg/mc/nbt"
 	"github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
 	"github.com/KonjacBot/minego/v2/pkg/mc/wire"
 	"github.com/KonjacBot/minego/v2/pkg/protocol/packet/configuration/client"
@@ -33,10 +32,7 @@ func (c ConfigCustomClickAction) Len() int {
 // Skip advances r over one ConfigCustomClickAction without building it.
 func (*ConfigCustomClickAction) Skip(r *wire.Reader) {
 	r.SkipString()
-	{
-		var t nbt.RawMessage
-		r.Legacy(packet.NBT(&t))
-	}
+	r.SkipNBT()
 }
 
 // ReadFrom decodes c from an io.Reader; see Decode.

@@ -3,8 +3,6 @@
 package client
 
 import (
-	"github.com/KonjacBot/minego/v2/pkg/mc/chat"
-	"github.com/KonjacBot/minego/v2/pkg/mc/nbt"
 	"github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
 	"github.com/KonjacBot/minego/v2/pkg/mc/wire"
 	"io"
@@ -112,10 +110,7 @@ func (c ConfigDisconnect) Len() int {
 
 // Skip advances r over one ConfigDisconnect without building it.
 func (*ConfigDisconnect) Skip(r *wire.Reader) {
-	{
-		var t chat.Message
-		r.Legacy(&t)
-	}
+	r.SkipNBT()
 }
 
 // ReadFrom decodes c from an io.Reader; see Decode.
@@ -233,10 +228,7 @@ func (*RegistryData) Skip(r *wire.Reader) {
 	var v_HasData bool
 	v_HasData = r.Bool()
 	if v_HasData {
-		{
-			var t nbt.RawMessage
-			r.Legacy(packet.NBT(&t))
-		}
+		r.SkipNBT()
 	}
 }
 
