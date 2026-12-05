@@ -12,7 +12,7 @@ import (
 // Decode reads ConfigCustomClickAction from r.
 func (c *ConfigCustomClickAction) Decode(r *wire.Reader) {
 	c.Action = r.Str()
-	r.Legacy(packet.NBT(&c.Data))
+	r.NBT(&c.Data, false)
 }
 
 // Encode writes ConfigCustomClickAction to w.

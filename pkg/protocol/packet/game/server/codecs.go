@@ -877,7 +877,7 @@ func (c CookieResponse) WriteTo(w io.Writer) (int64, error) { return wire.WriteT
 // Decode reads CustomClickAction from r.
 func (c *CustomClickAction) Decode(r *wire.Reader) {
 	c.ID = r.Str()
-	r.Legacy(packet.NBT(&c.Payload))
+	r.NBT(&c.Payload, false)
 }
 
 // Encode writes CustomClickAction to w.
@@ -2426,7 +2426,7 @@ func (c *TestInstanceBlockAction) Decode(r *wire.Reader) {
 	c.Status = r.VarInt()
 	c.HasErrorMessage = r.Bool()
 	if c.HasErrorMessage {
-		r.Legacy(&c.ErrorMessage)
+		r.NBT(&c.ErrorMessage, false)
 	}
 }
 

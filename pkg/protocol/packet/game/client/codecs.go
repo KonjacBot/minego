@@ -260,7 +260,7 @@ func (c BlockDestruction) WriteTo(w io.Writer) (int64, error) { return wire.Writ
 func (c *BlockEntityData) Decode(r *wire.Reader) {
 	c.Position.X, c.Position.Y, c.Position.Z = r.Position()
 	c.Type = r.VarInt()
-	r.Legacy(packet.NBT(&c.Data))
+	r.NBT(&c.Data, false)
 }
 
 // Encode writes BlockEntityData to w.
@@ -395,7 +395,7 @@ func (c BossEvent) WriteTo(w io.Writer) (int64, error) { return wire.WriteTo(w, 
 
 // Decode reads BossEventOpAdd from r.
 func (c *BossEventOpAdd) Decode(r *wire.Reader) {
-	r.Legacy(&c.Message)
+	r.NBT(&c.Message, false)
 	c.Progress = r.Float32()
 	c.Color = r.VarInt()
 	c.Overlay = r.VarInt()
@@ -486,7 +486,7 @@ func (c BossEventOpUpdate) WriteTo(w io.Writer) (int64, error) { return wire.Wri
 
 // Decode reads BossEventOpUpdateName from r.
 func (c *BossEventOpUpdateName) Decode(r *wire.Reader) {
-	r.Legacy(&c.Message)
+	r.NBT(&c.Message, false)
 }
 
 // Encode writes BossEventOpUpdateName to w.
@@ -791,7 +791,7 @@ func (c *CommandSuggestionsMatch) Decode(r *wire.Reader) {
 	c.Match = r.Str()
 	c.Tooltip.Has = packet.Boolean(r.Bool())
 	if c.Tooltip.Has {
-		r.Legacy(&c.Tooltip.Val)
+		r.NBT(&c.Tooltip.Val, false)
 	}
 }
 
@@ -1427,7 +1427,7 @@ func (c DeleteChat) WriteTo(w io.Writer) (int64, error) { return wire.WriteTo(w,
 
 // Decode reads Disconnect from r.
 func (c *Disconnect) Decode(r *wire.Reader) {
-	r.Legacy(&c.Reason)
+	r.NBT(&c.Reason, false)
 }
 
 // Encode writes Disconnect to w.
@@ -1455,7 +1455,7 @@ func (c Disconnect) WriteTo(w io.Writer) (int64, error) { return wire.WriteTo(w,
 
 // Decode reads DisguisedChat from r.
 func (c *DisguisedChat) Decode(r *wire.Reader) {
-	r.Legacy(&c.Message)
+	r.NBT(&c.Message, false)
 	c.ChatType = r.ByteArray()
 }
 
@@ -2345,7 +2345,7 @@ func (c *MapIcon) Decode(r *wire.Reader) {
 	c.Direction = r.Int8()
 	c.DisplayName.Has = packet.Boolean(r.Bool())
 	if c.DisplayName.Has {
-		r.Legacy(&c.DisplayName.Val)
+		r.NBT(&c.DisplayName.Val, false)
 	}
 }
 
@@ -2861,7 +2861,7 @@ func (c OpenBook) WriteTo(w io.Writer) (int64, error) { return wire.WriteTo(w, c
 func (c *OpenScreen) Decode(r *wire.Reader) {
 	c.WindowID = r.VarInt()
 	c.WindowType = r.VarInt()
-	r.Legacy(&c.WindowTitle)
+	r.NBT(&c.WindowTitle, false)
 }
 
 // Encode writes OpenScreen to w.
@@ -3069,7 +3069,7 @@ func (c EnterCombat) WriteTo(w io.Writer) (int64, error) { return wire.WriteTo(w
 // Decode reads CombatDeath from r.
 func (c *CombatDeath) Decode(r *wire.Reader) {
 	c.PlayerID = r.VarInt()
-	r.Legacy(&c.Message)
+	r.NBT(&c.Message, false)
 }
 
 // Encode writes CombatDeath to w.
@@ -3351,7 +3351,7 @@ func (c PlayerInfoUpdateLatency) WriteTo(w io.Writer) (int64, error) { return wi
 func (c *PlayerInfoUpdateDisplayName) Decode(r *wire.Reader) {
 	c.DisplayName.Has = packet.Boolean(r.Bool())
 	if c.DisplayName.Has {
-		r.Legacy(&c.DisplayName.Val)
+		r.NBT(&c.DisplayName.Val, false)
 	}
 }
 
@@ -4134,7 +4134,7 @@ func (c *AddResourcePack) Decode(r *wire.Reader) {
 	c.Forced = r.Bool()
 	c.HasPromptMessage = r.Bool()
 	if c.HasPromptMessage {
-		r.Legacy(&c.PromptMessage)
+		r.NBT(&c.PromptMessage, false)
 	}
 }
 
@@ -4334,7 +4334,7 @@ func (c SelectAdvancementsTab) WriteTo(w io.Writer) (int64, error) { return wire
 
 // Decode reads ServerData from r.
 func (c *ServerData) Decode(r *wire.Reader) {
-	r.Legacy(&c.MOTD)
+	r.NBT(&c.MOTD, false)
 	c.HasIcon = r.Bool()
 	if c.HasIcon {
 		r.Legacy(&c.Icon)
@@ -4386,7 +4386,7 @@ func (c *ServerLinkData) Decode(r *wire.Reader) {
 		c.Type = r.VarInt()
 	}
 	if !c.IsBuiltin {
-		r.Legacy(&c.Name)
+		r.NBT(&c.Name, false)
 	}
 	c.URL = r.Str()
 }
@@ -4484,7 +4484,7 @@ func (c ServerLinks) WriteTo(w io.Writer) (int64, error) { return wire.WriteTo(w
 
 // Decode reads SetActionBarText from r.
 func (c *SetActionBarText) Decode(r *wire.Reader) {
-	r.Legacy(&c.Text)
+	r.NBT(&c.Text, false)
 }
 
 // Encode writes SetActionBarText to w.
@@ -5070,7 +5070,7 @@ func (c SetHeldItem) WriteTo(w io.Writer) (int64, error) { return wire.WriteTo(w
 
 // Decode reads ObjectivesData from r.
 func (c *ObjectivesData) Decode(r *wire.Reader) {
-	r.Legacy(&c.Value)
+	r.NBT(&c.Value, false)
 	c.HasNumberFormat = r.Bool()
 	if c.HasNumberFormat {
 		c.NumberFormat = new(ScoreNumberFormat)
@@ -5354,9 +5354,9 @@ func (c UpdateTeams) WriteTo(w io.Writer) (int64, error) { return wire.WriteTo(w
 
 // Decode reads UpdateTeamsCreateTeam from r.
 func (c *UpdateTeamsCreateTeam) Decode(r *wire.Reader) {
-	r.Legacy(&c.TeamDisplayName)
-	r.Legacy(&c.TeamPrefix)
-	r.Legacy(&c.TeamSuffix)
+	r.NBT(&c.TeamDisplayName, false)
+	r.NBT(&c.TeamPrefix, false)
+	r.NBT(&c.TeamSuffix, false)
 	c.NameTagVisibility = r.VarInt()
 	c.CollisionRule = r.VarInt()
 	c.TeamColor.Has = packet.Boolean(r.Bool())
@@ -5462,9 +5462,9 @@ func (c UpdateTeamsRemoveTeam) WriteTo(w io.Writer) (int64, error) { return wire
 
 // Decode reads UpdateTeamsUpdateTeam from r.
 func (c *UpdateTeamsUpdateTeam) Decode(r *wire.Reader) {
-	r.Legacy(&c.DisplayName)
-	r.Legacy(&c.TeamPrefix)
-	r.Legacy(&c.TeamSuffix)
+	r.NBT(&c.DisplayName, false)
+	r.NBT(&c.TeamPrefix, false)
+	r.NBT(&c.TeamSuffix, false)
 	c.NameTagVisibility = r.VarInt()
 	c.CollisionRule = r.VarInt()
 	c.TeamColor.Has = packet.Boolean(r.Bool())
@@ -5620,10 +5620,10 @@ func (c UpdateTeamsRemoveEntities) WriteTo(w io.Writer) (int64, error) { return 
 func (c *ScoreNumberFormat) Decode(r *wire.Reader) {
 	c.NumberFormat = r.Int32()
 	if c.NumberFormat == 1 {
-		r.Legacy(packet.NBT(&c.StyledTag))
+		r.NBT(&c.StyledTag, false)
 	}
 	if c.NumberFormat == 2 {
-		r.Legacy(&c.Content)
+		r.NBT(&c.Content, false)
 	}
 }
 
@@ -5675,7 +5675,7 @@ func (c *UpdateScore) Decode(r *wire.Reader) {
 	c.Value = r.VarInt()
 	c.HasDisplayName = r.Bool()
 	if c.HasDisplayName {
-		r.Legacy(&c.DisplayName)
+		r.NBT(&c.DisplayName, false)
 	}
 	c.HasScoreFormat = r.Bool()
 	if c.HasScoreFormat {
@@ -5766,7 +5766,7 @@ func (c SetSimulationDistance) WriteTo(w io.Writer) (int64, error) { return wire
 
 // Decode reads SetSubtitleText from r.
 func (c *SetSubtitleText) Decode(r *wire.Reader) {
-	r.Legacy(&c.SubtitleText)
+	r.NBT(&c.SubtitleText, false)
 }
 
 // Encode writes SetSubtitleText to w.
@@ -5910,7 +5910,7 @@ func (c SetTime) WriteTo(w io.Writer) (int64, error) { return wire.WriteTo(w, c)
 
 // Decode reads SetTitleText from r.
 func (c *SetTitleText) Decode(r *wire.Reader) {
-	r.Legacy(&c.Text)
+	r.NBT(&c.Text, false)
 }
 
 // Encode writes SetTitleText to w.
@@ -5972,7 +5972,7 @@ func (c SetTitleAnimationTimes) WriteTo(w io.Writer) (int64, error) { return wir
 func (c *ShowDialog) Decode(r *wire.Reader) {
 	c.DialogID = r.VarInt()
 	if c.DialogID == 0 {
-		r.Legacy(packet.NBT(&c.DialogData))
+		r.NBT(&c.DialogData, false)
 	}
 }
 
@@ -6222,7 +6222,7 @@ func (c StoreCookie) WriteTo(w io.Writer) (int64, error) { return wire.WriteTo(w
 
 // Decode reads SystemChatMessage from r.
 func (c *SystemChatMessage) Decode(r *wire.Reader) {
-	r.Legacy(&c.Content)
+	r.NBT(&c.Content, false)
 	c.Overlay = r.Bool()
 }
 
@@ -6253,8 +6253,8 @@ func (c SystemChatMessage) WriteTo(w io.Writer) (int64, error) { return wire.Wri
 
 // Decode reads SetTabListHeaderAndFooter from r.
 func (c *SetTabListHeaderAndFooter) Decode(r *wire.Reader) {
-	r.Legacy(&c.Header)
-	r.Legacy(&c.Footer)
+	r.NBT(&c.Header, false)
+	r.NBT(&c.Footer, false)
 }
 
 // Encode writes SetTabListHeaderAndFooter to w.
@@ -6286,7 +6286,7 @@ func (c SetTabListHeaderAndFooter) WriteTo(w io.Writer) (int64, error) { return 
 // Decode reads TagQueryResponse from r.
 func (c *TagQueryResponse) Decode(r *wire.Reader) {
 	c.TransactionID = r.VarInt()
-	r.Legacy(packet.NBT(&c.NBT))
+	r.NBT(&c.NBT, false)
 }
 
 // Encode writes TagQueryResponse to w.
@@ -6411,7 +6411,7 @@ func (c SynchronizeVehiclePosition) WriteTo(w io.Writer) (int64, error) { return
 
 // Decode reads TestInstanceBlockStatus from r.
 func (c *TestInstanceBlockStatus) Decode(r *wire.Reader) {
-	r.Legacy(&c.Status)
+	r.NBT(&c.Status, false)
 	c.HasSize = r.Bool()
 	if c.HasSize {
 		c.SizeX = r.Float64()
@@ -6568,8 +6568,8 @@ func (c Transfer) WriteTo(w io.Writer) (int64, error) { return wire.WriteTo(w, c
 
 // Decode reads AdvancementDisplay from r.
 func (c *AdvancementDisplay) Decode(r *wire.Reader) {
-	r.Legacy(&c.Title)
-	r.Legacy(&c.Description)
+	r.NBT(&c.Title, false)
+	r.NBT(&c.Description, false)
 	c.Icon.Decode(r)
 	c.FrameType = r.VarInt()
 	r.Legacy(&c.Flag)

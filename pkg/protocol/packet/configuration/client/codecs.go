@@ -93,7 +93,7 @@ func (c ConfigCustomPayload) WriteTo(w io.Writer) (int64, error) { return wire.W
 
 // Decode reads ConfigDisconnect from r.
 func (c *ConfigDisconnect) Decode(r *wire.Reader) {
-	r.Legacy(&c.Reason)
+	r.NBT(&c.Reason, false)
 }
 
 // Encode writes ConfigDisconnect to w.
@@ -199,7 +199,7 @@ func (c *RegistryData) Decode(r *wire.Reader) {
 	c.Entry = r.Str()
 	c.HasData = r.Bool()
 	if c.HasData {
-		r.Legacy(packet.NBT(&c.Data))
+		r.NBT(&c.Data, false)
 	}
 }
 

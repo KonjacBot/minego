@@ -45,7 +45,7 @@ func (c Rotation) WriteTo(w io.Writer) (int64, error) { return wire.WriteTo(w, c
 
 // Decode reads NBT from r.
 func (c *NBT) Decode(r *wire.Reader) {
-	r.Legacy(packet.NBT(&c.Data))
+	r.NBT(&c.Data, false)
 }
 
 // Encode writes NBT to w.

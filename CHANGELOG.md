@@ -4,6 +4,19 @@
 
 - nbt:新增不用反射的 Reader、Writer、Decodable、Encodable 與 RawMessage.Get;封包讀 RawMessage 由 165 次配置降到 1 次,chat.Message 由 122 次降到 19 次。
 
+### Changed (breaking)
+
+- `pkg/mc/level/block`: block states are now looked up in generated tables
+  (`states.go`, from `go generate ./pkg/mc/level/block`) instead of being
+  decoded from NBT by reflection at start-up. Package init drops from about
+  387 ms / 33 MB / 2.9M allocs to about 2 ms / 0.9 MB / 31k allocs, and
+  block to state id lookup from about 270 ns to about 24 ns.
+  `block.Block`, the block structs, `StateList` and `FromID` are unchanged.
+  `block.ToStateID` (a map) is gone: use `block.StateOf(b)` (`id, ok`) or
+  `block.StateOfOrZero(b)` (the old single-value form).
+- Added `block.BlockOf`, `block.Flags` (air, liquid, waterlogged per state) and
+  `block.KindOf`.
+
 ### Added
 
 - `pkg/mc/wire`: a byte-slice reader and writer for the protocol (VarInt,

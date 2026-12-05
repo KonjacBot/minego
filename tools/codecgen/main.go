@@ -565,6 +565,7 @@ func (g *gen) codec(t types.Type, tag, size string) (*codec, error) {
 	case "NBT":
 		c := g.legacy(t, "packet.NBT(&%s)")
 		c.skip = single(func(string) string { return "r.SkipNBT()" })
+		c.dec = single(func(x string) string { return "r.NBT(&" + x + ", false)" })
 		return c, nil
 	}
 
@@ -573,6 +574,10 @@ func (g *gen) codec(t types.Type, tag, size string) (*codec, error) {
 		if sk := g.skipOnly(named); sk != "" {
 			c := g.legacy(t, "&%s")
 			c.skip = single(func(string) string { return sk })
+			if sk == "r.SkipNBT()" {
+				// Decoding stays off the io bridge: r.NBT reads the value in place.
+				c.dec = single(func(x string) string { return "r.NBT(&" + x + ", false)" })
+			}
 			return c, nil
 		}
 		switch {

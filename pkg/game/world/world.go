@@ -387,7 +387,7 @@ func (w *World) SetBlock(pos protocol.Position, blk block.Block) error {
 	section := writableSection(chunk, sectionY)
 
 	blockIdx := (blockY << 8) | (blockZ << 4) | blockX
-	stateID, ok := block.ToStateID[blk]
+	stateID, ok := block.StateOf(blk)
 	if !ok {
 		return errors.New("unknown block")
 	}

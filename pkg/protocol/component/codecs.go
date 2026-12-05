@@ -178,7 +178,7 @@ func (c AttributeModifier) WriteTo(w io.Writer) (int64, error) { return wire.Wri
 func (c *AttributeModifierDisplay) Decode(r *wire.Reader) {
 	c.Type = r.VarInt()
 	if c.Type == 2 {
-		r.Legacy(&c.OverrideText)
+		r.NBT(&c.OverrideText, false)
 	}
 }
 
@@ -453,7 +453,7 @@ func (c Bees) WriteTo(w io.Writer) (int64, error) { return wire.WriteTo(w, c) }
 // Decode reads Bee from r.
 func (c *Bee) Decode(r *wire.Reader) {
 	c.EntityType = r.VarInt()
-	r.Legacy(packet.NBT(&c.EntityData))
+	r.NBT(&c.EntityData, false)
 	c.TicksInHive = r.VarInt()
 	c.MinTicksInHive = r.VarInt()
 }
@@ -493,7 +493,7 @@ func (c Bee) WriteTo(w io.Writer) (int64, error) { return wire.WriteTo(w, c) }
 // Decode reads BlockEntityData from r.
 func (c *BlockEntityData) Decode(r *wire.Reader) {
 	c.Type = r.VarInt()
-	r.Legacy(packet.NBT(&c.Data))
+	r.NBT(&c.Data, false)
 }
 
 // Encode writes BlockEntityData to w.
@@ -844,7 +844,7 @@ func (c BreakSound) WriteTo(w io.Writer) (int64, error) { return wire.WriteTo(w,
 
 // Decode reads BucketEntityData from r.
 func (c *BucketEntityData) Decode(r *wire.Reader) {
-	r.Legacy(packet.NBT(&c.Data))
+	r.NBT(&c.Data, false)
 }
 
 // Encode writes BucketEntityData to w.
@@ -1145,7 +1145,7 @@ func (c BlockPredicate) WriteTo(w io.Writer) (int64, error) { return wire.WriteT
 func (c *PartialDataComponentMatcher) Decode(r *wire.Reader) {
 	c.IsPredicateType = r.Bool()
 	c.Type = r.VarInt()
-	r.Legacy(packet.NBT(&c.Predicate))
+	r.NBT(&c.Predicate, false)
 }
 
 // Encode writes PartialDataComponentMatcher to w.
@@ -1692,7 +1692,7 @@ func (c Container) WriteTo(w io.Writer) (int64, error) { return wire.WriteTo(w, 
 
 // Decode reads ContainerLoot from r.
 func (c *ContainerLoot) Decode(r *wire.Reader) {
-	r.Legacy(packet.NBT(&c.Data))
+	r.NBT(&c.Data, false)
 }
 
 // Encode writes ContainerLoot to w.
@@ -1799,7 +1799,7 @@ func (c CreativeSlotLock) WriteTo(w io.Writer) (int64, error) { return wire.Writ
 
 // Decode reads CustomData from r.
 func (c *CustomData) Decode(r *wire.Reader) {
-	r.Legacy(packet.NBT(&c.Data))
+	r.NBT(&c.Data, false)
 }
 
 // Encode writes CustomData to w.
@@ -1931,7 +1931,7 @@ func (c CustomModelData) WriteTo(w io.Writer) (int64, error) { return wire.Write
 
 // Decode reads CustomName from r.
 func (c *CustomName) Decode(r *wire.Reader) {
-	r.Legacy(&c.Name)
+	r.NBT(&c.Name, false)
 }
 
 // Encode writes CustomName to w.
@@ -2158,7 +2158,7 @@ func (c DeathProtection) WriteTo(w io.Writer) (int64, error) { return wire.Write
 
 // Decode reads DebugStickState from r.
 func (c *DebugStickState) Decode(r *wire.Reader) {
-	r.Legacy(packet.NBT(&c.Data))
+	r.NBT(&c.Data, false)
 }
 
 // Encode writes DebugStickState to w.
@@ -2374,7 +2374,7 @@ func (c Enchantment) WriteTo(w io.Writer) (int64, error) { return wire.WriteTo(w
 // Decode reads EntityData from r.
 func (c *EntityData) Decode(r *wire.Reader) {
 	c.Type = r.VarInt()
-	r.Legacy(packet.NBT(&c.Data))
+	r.NBT(&c.Data, false)
 }
 
 // Encode writes EntityData to w.
@@ -2903,7 +2903,7 @@ func (c *InstrumentData) Decode(r *wire.Reader) {
 	}
 	c.SoundRange = r.Float32()
 	c.Range = r.Float32()
-	r.Legacy(&c.Description)
+	r.NBT(&c.Description, false)
 }
 
 // Encode writes InstrumentData to w.
@@ -2954,7 +2954,7 @@ func (c InstrumentData) WriteTo(w io.Writer) (int64, error) { return wire.WriteT
 
 // Decode reads IntangibleProjectile from r.
 func (c *IntangibleProjectile) Decode(r *wire.Reader) {
-	r.Legacy(packet.NBT(&c.Empty))
+	r.NBT(&c.Empty, false)
 }
 
 // Encode writes IntangibleProjectile to w.
@@ -3010,7 +3010,7 @@ func (c ItemModel) WriteTo(w io.Writer) (int64, error) { return wire.WriteTo(w, 
 
 // Decode reads ItemName from r.
 func (c *ItemName) Decode(r *wire.Reader) {
-	r.Legacy(&c.Name)
+	r.NBT(&c.Name, false)
 }
 
 // Encode writes ItemName to w.
@@ -3046,7 +3046,7 @@ func (c *JukeboxSongData) Decode(r *wire.Reader) {
 		c.SoundEvent.Has = false
 		c.SoundEvent.Val.Decode(r)
 	}
-	r.Legacy(&c.Description)
+	r.NBT(&c.Description, false)
 	c.Duration = r.Float32()
 	c.Output = r.VarInt()
 }
@@ -3321,7 +3321,7 @@ func (c LlamaVariant) WriteTo(w io.Writer) (int64, error) { return wire.WriteTo(
 
 // Decode reads Lock from r.
 func (c *Lock) Decode(r *wire.Reader) {
-	r.Legacy(packet.NBT(&c.Key))
+	r.NBT(&c.Key, false)
 }
 
 // Encode writes Lock to w.
@@ -3355,7 +3355,7 @@ func (c *Lore) Decode(r *wire.Reader) {
 	} else {
 		c.Lines = make([]chat.Message, n131)
 		for i130 := range c.Lines {
-			r.Legacy(&c.Lines[i130])
+			r.NBT(&c.Lines[i130], false)
 		}
 	}
 }
@@ -3422,7 +3422,7 @@ func (c MapColor) WriteTo(w io.Writer) (int64, error) { return wire.WriteTo(w, c
 
 // Decode reads MapDecorations from r.
 func (c *MapDecorations) Decode(r *wire.Reader) {
-	r.Legacy(packet.NBT(&c.Data))
+	r.NBT(&c.Data, false)
 }
 
 // Encode writes MapDecorations to w.
@@ -3728,11 +3728,11 @@ func (c *PaintingVariantData) Decode(r *wire.Reader) {
 	c.AssetID = packet.String(r.Str())
 	c.Title.Has = packet.Boolean(r.Bool())
 	if c.Title.Has {
-		r.Legacy(&c.Title.Val)
+		r.NBT(&c.Title.Val, false)
 	}
 	c.Author.Has = packet.Boolean(r.Bool())
 	if c.Author.Has {
-		r.Legacy(&c.Author.Val)
+		r.NBT(&c.Author.Val, false)
 	}
 }
 
@@ -4411,7 +4411,7 @@ func (c Rarity) WriteTo(w io.Writer) (int64, error) { return wire.WriteTo(w, c) 
 
 // Decode reads Recipes from r.
 func (c *Recipes) Decode(r *wire.Reader) {
-	r.Legacy(packet.NBT(&c.Data))
+	r.NBT(&c.Data, false)
 }
 
 // Encode writes Recipes to w.
@@ -5055,7 +5055,7 @@ func (c *TrimMaterial) Decode(r *wire.Reader) {
 			c.Overrides[i178].Decode(r)
 		}
 	}
-	r.Legacy(&c.Description)
+	r.NBT(&c.Description, false)
 }
 
 // Encode writes TrimMaterial to w.
@@ -5133,7 +5133,7 @@ func (c TrimOverride) WriteTo(w io.Writer) (int64, error) { return wire.WriteTo(
 // Decode reads TrimPattern from r.
 func (c *TrimPattern) Decode(r *wire.Reader) {
 	c.AssetName = r.Str()
-	r.Legacy(&c.Description)
+	r.NBT(&c.Description, false)
 	c.Decal = r.Bool()
 }
 
@@ -5689,10 +5689,10 @@ func (c WrittenBookContent) WriteTo(w io.Writer) (int64, error) { return wire.Wr
 
 // Decode reads WrittenBookPage from r.
 func (c *WrittenBookPage) Decode(r *wire.Reader) {
-	r.Legacy(&c.RawContent)
+	r.NBT(&c.RawContent, false)
 	c.FilteredContent.Has = packet.Boolean(r.Bool())
 	if c.FilteredContent.Has {
-		r.Legacy(&c.FilteredContent.Val)
+		r.NBT(&c.FilteredContent.Val, false)
 	}
 }
 

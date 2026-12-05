@@ -1,7 +1,7 @@
 package block
 
 func IsAir(s StateID) bool {
-	return IsAirBlock(StateList[s])
+	return Flags(s)&FlagAir != 0
 }
 
 func IsAirBlock(b Block) bool {
