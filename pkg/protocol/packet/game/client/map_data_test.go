@@ -4,7 +4,7 @@ import (
 	"bytes"
 	"testing"
 
-	pk "github.com/KonjacBot/go-mc/net/packet"
+	pk "github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
 )
 
 func TestMapColorPatchRoundTrip(t *testing.T) {

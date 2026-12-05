@@ -1,8 +1,8 @@
 package bot
 
 import (
-	"github.com/KonjacBot/go-mc/chat"
-	"github.com/KonjacBot/go-mc/level/item"
+	"github.com/KonjacBot/minego/v2/pkg/mc/chat"
+	"github.com/KonjacBot/minego/v2/pkg/mc/level/item"
 
 	"github.com/KonjacBot/minego/v2/pkg/protocol/slot"
 )

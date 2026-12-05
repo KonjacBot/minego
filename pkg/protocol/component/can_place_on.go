@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/KonjacBot/go-mc/nbt"
-	pk "github.com/KonjacBot/go-mc/net/packet"
+	"github.com/KonjacBot/minego/v2/pkg/mc/nbt"
+	pk "github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
 
 	"github.com/KonjacBot/minego/v2/pkg/protocol/slot"
 )

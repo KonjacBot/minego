@@ -1,7 +1,7 @@
 package component
 
 import (
-	pk "github.com/KonjacBot/go-mc/net/packet"
+	pk "github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
 )
 
 // Tool 是工具的挖掘規則:26.2 最後多一個 CanDestroyBlocksInCreative。

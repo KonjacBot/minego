@@ -7,7 +7,7 @@ import (
 
 	"github.com/go-gl/mathgl/mgl64"
 
-	"github.com/KonjacBot/go-mc/level/block"
+	"github.com/KonjacBot/minego/v2/pkg/mc/level/block"
 
 	"github.com/KonjacBot/minego/v2/pkg/bot"
 	"github.com/KonjacBot/minego/v2/pkg/protocol"

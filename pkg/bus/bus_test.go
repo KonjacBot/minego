@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/KonjacBot/go-mc/data/packetid"
-	pk "github.com/KonjacBot/go-mc/net/packet"
+	"github.com/KonjacBot/minego/v2/pkg/mc/data/packetid"
+	pk "github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
 
 	"github.com/KonjacBot/minego/v2/pkg/protocol/packet/game/client"
 )

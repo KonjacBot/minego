@@ -24,7 +24,7 @@ import (
 	"sync"
 	"time"
 
-	mcnet "github.com/KonjacBot/go-mc/net"
+	mcnet "github.com/KonjacBot/minego/v2/pkg/mc/net"
 
 	"github.com/KonjacBot/minego/v2/pkg/protocol"
 )

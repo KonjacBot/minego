@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"io"
 
-	pk "github.com/KonjacBot/go-mc/net/packet"
+	pk "github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
 )
 
 // TradeSlot 是村民交易要的物品(26.2 的 ItemCost):物品編號、數量,再一串「元件要完全一樣」的條件,

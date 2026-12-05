@@ -3,9 +3,9 @@ package world
 import (
 	"context"
 
-	"github.com/KonjacBot/go-mc/level"
-	"github.com/KonjacBot/go-mc/level/block"
-	"github.com/KonjacBot/go-mc/nbt"
+	"github.com/KonjacBot/minego/v2/pkg/mc/level"
+	"github.com/KonjacBot/minego/v2/pkg/mc/level/block"
+	"github.com/KonjacBot/minego/v2/pkg/mc/nbt"
 
 	"github.com/KonjacBot/minego/v2/pkg/bot"
 	"github.com/KonjacBot/minego/v2/pkg/protocol"

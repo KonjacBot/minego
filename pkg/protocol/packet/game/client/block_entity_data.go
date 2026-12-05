@@ -1,8 +1,8 @@
 package client
 
 import (
-	"github.com/KonjacBot/go-mc/nbt"
-	"github.com/KonjacBot/go-mc/net/packet"
+	"github.com/KonjacBot/minego/v2/pkg/mc/nbt"
+	"github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
 )
 
 // codec:gen

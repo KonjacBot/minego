@@ -7,10 +7,10 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/KonjacBot/go-mc/chat"
-	"github.com/KonjacBot/go-mc/chat/sign"
-	pk "github.com/KonjacBot/go-mc/net/packet"
-	"github.com/KonjacBot/go-mc/yggdrasil/user"
+	"github.com/KonjacBot/minego/v2/pkg/mc/chat"
+	"github.com/KonjacBot/minego/v2/pkg/mc/chat/sign"
+	pk "github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
+	"github.com/KonjacBot/minego/v2/pkg/mc/yggdrasil/user"
 )
 
 type PlayerInfo interface {

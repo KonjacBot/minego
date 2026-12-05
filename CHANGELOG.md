@@ -19,6 +19,14 @@
   `auth.TokenSource` (implemented by `auth.OnlineAuth` and `msa.Auth`), and
   `metadata.ReadRaw`.
 
+### Changed
+
+- The go-mc packages minego uses now live in `pkg/mc` (MIT, see `pkg/mc/LICENSE`),
+  and the `github.com/KonjacBot/go-mc` dependency is gone. Import paths change
+  from `github.com/KonjacBot/go-mc/X` to `github.com/KonjacBot/minego/v2/pkg/mc/X`;
+  `tools/migrate-konjac.sh` rewrites them. `pkg/mc/save` and the level/save
+  conversions (`ChunkFromSave`, `ChunkToSave`) are not carried over.
+
 ### Fixed
 
 - `server.CustomPayload.ReadFrom` kept the whole 32767-byte read buffer as

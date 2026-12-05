@@ -1,7 +1,7 @@
 package slot
 
 import (
-	pk "github.com/KonjacBot/go-mc/net/packet"
+	pk "github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
 )
 
 type Component interface {

@@ -1,10 +1,10 @@
 package metadata
 
 import (
-	"github.com/KonjacBot/go-mc/chat"
-	"github.com/KonjacBot/go-mc/nbt"
-	pk "github.com/KonjacBot/go-mc/net/packet"
-	"github.com/KonjacBot/go-mc/yggdrasil/user"
+	"github.com/KonjacBot/minego/v2/pkg/mc/chat"
+	"github.com/KonjacBot/minego/v2/pkg/mc/nbt"
+	pk "github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
+	"github.com/KonjacBot/minego/v2/pkg/mc/yggdrasil/user"
 	"github.com/KonjacBot/minego/v2/pkg/protocol"
 	"github.com/google/uuid"
 

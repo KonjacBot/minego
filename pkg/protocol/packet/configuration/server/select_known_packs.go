@@ -1,7 +1,7 @@
 package server
 
 import (
-	"github.com/KonjacBot/go-mc/data/packetid"
+	"github.com/KonjacBot/minego/v2/pkg/mc/data/packetid"
 
 	"github.com/KonjacBot/minego/v2/pkg/protocol/packet/configuration/client"
 )

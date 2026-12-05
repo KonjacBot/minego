@@ -3,7 +3,7 @@ package client
 import (
 	"io"
 
-	"github.com/KonjacBot/go-mc/level"
+	"github.com/KonjacBot/minego/v2/pkg/mc/level"
 )
 
 var _ ClientboundPacket = (*LevelChunkWithLight)(nil)

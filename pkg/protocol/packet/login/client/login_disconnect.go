@@ -1,8 +1,8 @@
 package client
 
 import (
-	"github.com/KonjacBot/go-mc/chat"
-	"github.com/KonjacBot/go-mc/data/packetid"
+	"github.com/KonjacBot/minego/v2/pkg/mc/chat"
+	"github.com/KonjacBot/minego/v2/pkg/mc/data/packetid"
 )
 
 //codec:gen

@@ -1,8 +1,8 @@
 package packet
 
 import (
-	"github.com/KonjacBot/go-mc/data/packetid"
-	pk "github.com/KonjacBot/go-mc/net/packet"
+	"github.com/KonjacBot/minego/v2/pkg/mc/data/packetid"
+	pk "github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
 )
 import loginclient "github.com/KonjacBot/minego/v2/pkg/protocol/packet/login/client"
 import gameclient "github.com/KonjacBot/minego/v2/pkg/protocol/packet/game/client"

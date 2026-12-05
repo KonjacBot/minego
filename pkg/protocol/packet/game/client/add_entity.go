@@ -4,8 +4,8 @@ import (
 	"github.com/KonjacBot/minego/v2/pkg/protocol"
 	"github.com/google/uuid"
 
-	"github.com/KonjacBot/go-mc/data/packetid"
-	"github.com/KonjacBot/go-mc/net/packet"
+	"github.com/KonjacBot/minego/v2/pkg/mc/data/packetid"
+	"github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
 )
 
 var _ ClientboundPacket = (*AddEntity)(nil)

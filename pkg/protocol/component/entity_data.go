@@ -1,7 +1,7 @@
 package component
 
 import (
-	"github.com/KonjacBot/go-mc/nbt"
+	"github.com/KonjacBot/minego/v2/pkg/mc/nbt"
 )
 
 // EntityData 是生怪蛋、盔甲座這類物品帶的實體資料(26.2 的 TypedEntityData):

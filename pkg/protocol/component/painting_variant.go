@@ -1,8 +1,8 @@
 package component
 
 import (
-	"github.com/KonjacBot/go-mc/chat"
-	pk "github.com/KonjacBot/go-mc/net/packet"
+	"github.com/KonjacBot/minego/v2/pkg/mc/chat"
+	pk "github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
 )
 
 // PaintingVariant 是畫的種類:26.2 是 holder,先一個 VarInt,大於 0 是登錄表編號加 1,

@@ -1,7 +1,7 @@
 package component
 
 import (
-	"github.com/KonjacBot/go-mc/nbt"
+	"github.com/KonjacBot/minego/v2/pkg/mc/nbt"
 )
 
 //codec:gen

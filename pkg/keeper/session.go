@@ -11,10 +11,10 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/KonjacBot/go-mc/chat"
-	"github.com/KonjacBot/go-mc/data/packetid"
-	mcnet "github.com/KonjacBot/go-mc/net"
-	pk "github.com/KonjacBot/go-mc/net/packet"
+	"github.com/KonjacBot/minego/v2/pkg/mc/chat"
+	"github.com/KonjacBot/minego/v2/pkg/mc/data/packetid"
+	mcnet "github.com/KonjacBot/minego/v2/pkg/mc/net"
+	pk "github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
 
 	"github.com/KonjacBot/minego/v2/pkg/protocol/packet/game/client"
 	"github.com/KonjacBot/minego/v2/pkg/protocol/packet/game/server"

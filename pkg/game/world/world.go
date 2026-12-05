@@ -10,9 +10,9 @@ import (
 	"github.com/go-gl/mathgl/mgl64"
 	"golang.org/x/exp/constraints"
 
-	"github.com/KonjacBot/go-mc/data/entity"
-	"github.com/KonjacBot/go-mc/level"
-	"github.com/KonjacBot/go-mc/level/block"
+	"github.com/KonjacBot/minego/v2/pkg/mc/data/entity"
+	"github.com/KonjacBot/minego/v2/pkg/mc/level"
+	"github.com/KonjacBot/minego/v2/pkg/mc/level/block"
 
 	"github.com/KonjacBot/minego/v2/pkg/bot"
 	"github.com/KonjacBot/minego/v2/pkg/protocol"
@@ -27,8 +27,8 @@ type World struct {
 	keepLight      bool
 	keepHeightmaps bool
 	chunkHeight    uint32
-	columns     map[level.ChunkPos]*level.Chunk
-	entities    map[int32]*Entity
+	columns        map[level.ChunkPos]*level.Chunk
+	entities       map[int32]*Entity
 	// dimension 是目前所在的維度(Login、Respawn 帶的 Dimension),由 entityLock 保護。
 	dimension string
 

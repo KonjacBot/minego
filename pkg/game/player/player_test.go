@@ -7,10 +7,10 @@ import (
 
 	"github.com/go-gl/mathgl/mgl64"
 
-	"github.com/KonjacBot/go-mc/chat"
-	"github.com/KonjacBot/go-mc/data/entity"
-	"github.com/KonjacBot/go-mc/level/block"
-	"github.com/KonjacBot/go-mc/level/item"
+	"github.com/KonjacBot/minego/v2/pkg/mc/chat"
+	"github.com/KonjacBot/minego/v2/pkg/mc/data/entity"
+	"github.com/KonjacBot/minego/v2/pkg/mc/level/block"
+	"github.com/KonjacBot/minego/v2/pkg/mc/level/item"
 
 	"github.com/KonjacBot/minego/v2/pkg/bot"
 	"github.com/KonjacBot/minego/v2/pkg/bus"

@@ -7,8 +7,8 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/KonjacBot/go-mc/level"
-	"github.com/KonjacBot/go-mc/level/block"
+	"github.com/KonjacBot/minego/v2/pkg/mc/level"
+	"github.com/KonjacBot/minego/v2/pkg/mc/level/block"
 
 	"github.com/KonjacBot/minego/v2/pkg/protocol"
 	gameclient "github.com/KonjacBot/minego/v2/pkg/protocol/packet/game/client"
@@ -27,7 +27,7 @@ func typicalColumn(seed uint64) *level.Chunk {
 	c := level.EmptyChunk(overworldSections)
 	pick := func(states []level.BlocksState) level.BlocksState { return states[rng.IntN(len(states))] }
 
-	deep := []level.BlocksState{1, 1, 1, 1, 1, 1, 2, 3, 4, 5, 6, 7, 0}     // mostly one block, some ores, caves
+	deep := []level.BlocksState{1, 1, 1, 1, 1, 1, 2, 3, 4, 5, 6, 7, 0}        // mostly one block, some ores, caves
 	stone := []level.BlocksState{8, 8, 8, 8, 8, 9, 10, 11, 12, 13, 14, 15, 0} // stone, granite, ores, gravel, air
 	surface := make([]level.BlocksState, 0, 28)
 	for s := range level.BlocksState(28) {

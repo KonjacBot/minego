@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/KonjacBot/go-mc/level/item"
-	pk "github.com/KonjacBot/go-mc/net/packet"
+	"github.com/KonjacBot/minego/v2/pkg/mc/level/item"
+	pk "github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
 )
 
 // ItemStackTemplate is a non-empty item descriptor used inside data components

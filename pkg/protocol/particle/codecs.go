@@ -5,7 +5,7 @@ package particle
 import (
 	"io"
 
-	"github.com/KonjacBot/go-mc/net/packet"
+	"github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
 )
 
 func (c *Block) ReadFrom(r io.Reader) (n int64, err error) {

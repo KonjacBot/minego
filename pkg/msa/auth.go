@@ -19,8 +19,8 @@ import (
 	"strings"
 	"time"
 
-	mcnet "github.com/KonjacBot/go-mc/net"
 	"github.com/KonjacBot/minego/v2/pkg/auth"
+	mcnet "github.com/KonjacBot/minego/v2/pkg/mc/net"
 	"github.com/KonjacBot/minego/v2/pkg/protocol/packet/login/client"
 	"github.com/google/uuid"
 )

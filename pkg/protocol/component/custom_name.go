@@ -1,7 +1,7 @@
 package component
 
 import (
-	"github.com/KonjacBot/go-mc/chat"
+	"github.com/KonjacBot/minego/v2/pkg/mc/chat"
 )
 
 //codec:gen

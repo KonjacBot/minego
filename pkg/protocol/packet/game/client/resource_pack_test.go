@@ -3,7 +3,7 @@ package client
 import (
 	"testing"
 
-	"github.com/KonjacBot/go-mc/data/packetid"
+	"github.com/KonjacBot/minego/v2/pkg/mc/data/packetid"
 )
 
 func TestResourcePackPacketIDs(t *testing.T) {

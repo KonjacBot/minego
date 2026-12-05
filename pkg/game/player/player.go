@@ -11,9 +11,9 @@ import (
 
 	"github.com/go-gl/mathgl/mgl64"
 
-	"github.com/KonjacBot/go-mc/data/packetid"
-	"github.com/KonjacBot/go-mc/level/block"
-	pk "github.com/KonjacBot/go-mc/net/packet"
+	"github.com/KonjacBot/minego/v2/pkg/mc/data/packetid"
+	"github.com/KonjacBot/minego/v2/pkg/mc/level/block"
+	pk "github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
 
 	"github.com/KonjacBot/minego/v2/pkg/bot"
 	"github.com/KonjacBot/minego/v2/pkg/game/world"

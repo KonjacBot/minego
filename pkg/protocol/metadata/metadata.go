@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"io"
 
-	pk "github.com/KonjacBot/go-mc/net/packet"
+	pk "github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
 )
 
 type MetadataType int32

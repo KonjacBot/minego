@@ -4,8 +4,8 @@ import (
 	"context"
 	"sync"
 
-	"github.com/KonjacBot/go-mc/chat"
 	"github.com/KonjacBot/minego/v2/pkg/bot"
+	"github.com/KonjacBot/minego/v2/pkg/mc/chat"
 	"github.com/KonjacBot/minego/v2/pkg/protocol/packet/game/client"
 	"github.com/KonjacBot/minego/v2/pkg/protocol/packet/game/server"
 	"github.com/KonjacBot/minego/v2/pkg/protocol/slot"

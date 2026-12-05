@@ -4,7 +4,7 @@ import (
 	"errors"
 	"io"
 
-	pk "github.com/KonjacBot/go-mc/net/packet"
+	pk "github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
 
 	"github.com/KonjacBot/minego/v2/pkg/protocol/slot/display/slot"
 )

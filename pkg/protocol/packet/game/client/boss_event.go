@@ -5,8 +5,8 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/KonjacBot/go-mc/chat"
-	pk "github.com/KonjacBot/go-mc/net/packet"
+	"github.com/KonjacBot/minego/v2/pkg/mc/chat"
+	pk "github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
 )
 
 // codec:gen

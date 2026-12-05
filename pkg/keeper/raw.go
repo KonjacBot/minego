@@ -3,7 +3,7 @@ package keeper
 import (
 	"bytes"
 
-	pk "github.com/KonjacBot/go-mc/net/packet"
+	pk "github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
 )
 
 // The snapshot reuses the server's own bytes wherever it can: decoding a field

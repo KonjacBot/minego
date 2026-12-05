@@ -13,8 +13,8 @@ import (
 
 	"go.uber.org/goleak"
 
-	mcnet "github.com/KonjacBot/go-mc/net"
-	pk "github.com/KonjacBot/go-mc/net/packet"
+	mcnet "github.com/KonjacBot/minego/v2/pkg/mc/net"
+	pk "github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
 
 	"github.com/KonjacBot/minego/v2/pkg/game/player"
 	"github.com/KonjacBot/minego/v2/pkg/protocol/packet"

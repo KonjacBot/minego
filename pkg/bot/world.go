@@ -4,8 +4,8 @@ import (
 	"github.com/go-gl/mathgl/mgl64"
 	"github.com/google/uuid"
 
-	"github.com/KonjacBot/go-mc/data/entity"
-	"github.com/KonjacBot/go-mc/level/block"
+	"github.com/KonjacBot/minego/v2/pkg/mc/data/entity"
+	"github.com/KonjacBot/minego/v2/pkg/mc/level/block"
 
 	"github.com/KonjacBot/minego/v2/pkg/protocol"
 	"github.com/KonjacBot/minego/v2/pkg/protocol/metadata"
