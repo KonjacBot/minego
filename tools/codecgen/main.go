@@ -571,6 +571,30 @@ func (g *gen) codec(t types.Type, tag, size string) (*codec, error) {
 		switch {
 		case g.pkgIs(obj.Pkg(), packetPath):
 			switch obj.Name() {
+			case "Angle", "Byte":
+				return g.scalar(t, "int8", "Int8", "Int8", 1, ""), nil
+			case "Boolean":
+				return g.scalar(t, "bool", "Bool", "Bool", 1, ""), nil
+			case "UnsignedByte":
+				return g.scalar(t, "uint8", "Uint8", "Uint8", 1, ""), nil
+			case "Short":
+				return g.scalar(t, "int16", "Int16", "Int16", 2, ""), nil
+			case "UnsignedShort":
+				return g.scalar(t, "uint16", "Uint16", "Uint16", 2, ""), nil
+			case "Int":
+				return g.scalar(t, "int32", "Int32", "Int32", 4, ""), nil
+			case "Long":
+				return g.scalar(t, "int64", "Int64", "Int64", 8, ""), nil
+			case "Float":
+				return g.scalar(t, "float32", "Float32", "Float32", 4, ""), nil
+			case "Double":
+				return g.scalar(t, "float64", "Float64", "Float64", 8, ""), nil
+			case "String":
+				return g.scalar(t, "string", "String", "String", -1, "wire.StringLen"), nil
+			case "VarInt":
+				return g.scalar(t, "int32", "VarInt", "VarInt", -1, "wire.VarIntLen"), nil
+			case "VarLong":
+				return g.scalar(t, "int64", "VarLong", "VarLong", -1, "wire.VarLongLen"), nil
 			case "Position":
 				c := &codec{fixed: 8, min: 8}
 				c.dec = single(func(x string) string { return x + ".X, " + x + ".Y, " + x + ".Z = r.Position()" })

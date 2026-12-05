@@ -163,29 +163,26 @@ func (c VillagerData) WriteTo(w io.Writer) (int64, error) { return wire.WriteTo(
 
 // Decode reads GlobalPosition from r.
 func (c *GlobalPosition) Decode(r *wire.Reader) {
-	r.Legacy(&c.Dimension)
+	c.Dimension = packet.String(r.Str())
 	c.Position.X, c.Position.Y, c.Position.Z = r.Position()
 }
 
 // Encode writes GlobalPosition to w.
 func (c GlobalPosition) Encode(w *wire.Writer) {
-	w.Legacy(&c.Dimension)
+	w.String(string(c.Dimension))
 	w.Position(c.Position.X, c.Position.Y, c.Position.Z)
 }
 
 // Len is the encoded size of GlobalPosition.
 func (c GlobalPosition) Len() int {
 	n := 8
-	n += wire.LegacyLen(&c.Dimension)
+	n += wire.StringLen(string(c.Dimension))
 	return n
 }
 
 // Skip advances r over one GlobalPosition without building it.
 func (*GlobalPosition) Skip(r *wire.Reader) {
-	{
-		var t packet.String
-		r.Legacy(&t)
-	}
+	r.SkipString()
 	r.Skip(8)
 }
 
@@ -371,15 +368,15 @@ func (c *ResolvableProfile) Decode(r *wire.Reader) {
 	}
 	c.Body.Has = packet.Boolean(r.Bool())
 	if c.Body.Has {
-		r.Legacy(&c.Body.Val)
+		c.Body.Val = packet.String(r.Str())
 	}
 	c.Cape.Has = packet.Boolean(r.Bool())
 	if c.Cape.Has {
-		r.Legacy(&c.Cape.Val)
+		c.Cape.Val = packet.String(r.Str())
 	}
 	c.Elytra.Has = packet.Boolean(r.Bool())
 	if c.Elytra.Has {
-		r.Legacy(&c.Elytra.Val)
+		c.Elytra.Val = packet.String(r.Str())
 	}
 	c.Model = r.Bool()
 }
@@ -403,15 +400,15 @@ func (c ResolvableProfile) Encode(w *wire.Writer) {
 	}
 	w.Bool(bool(c.Body.Has))
 	if c.Body.Has {
-		w.Legacy(&c.Body.Val)
+		w.String(string(c.Body.Val))
 	}
 	w.Bool(bool(c.Cape.Has))
 	if c.Cape.Has {
-		w.Legacy(&c.Cape.Val)
+		w.String(string(c.Cape.Val))
 	}
 	w.Bool(bool(c.Elytra.Has))
 	if c.Elytra.Has {
-		w.Legacy(&c.Elytra.Val)
+		w.String(string(c.Elytra.Val))
 	}
 	w.Bool(c.Model)
 }
@@ -435,15 +432,15 @@ func (c ResolvableProfile) Len() int {
 	}
 	n++
 	if c.Body.Has {
-		n += wire.LegacyLen(&c.Body.Val)
+		n += wire.StringLen(string(c.Body.Val))
 	}
 	n++
 	if c.Cape.Has {
-		n += wire.LegacyLen(&c.Cape.Val)
+		n += wire.StringLen(string(c.Cape.Val))
 	}
 	n++
 	if c.Elytra.Has {
-		n += wire.LegacyLen(&c.Elytra.Val)
+		n += wire.StringLen(string(c.Elytra.Val))
 	}
 	return n
 }
@@ -459,22 +456,13 @@ func (*ResolvableProfile) Skip(r *wire.Reader) {
 		(*ResolvableProfilePartial)(nil).Skip(r)
 	}
 	if r.Bool() {
-		{
-			var t packet.String
-			r.Legacy(&t)
-		}
+		r.SkipString()
 	}
 	if r.Bool() {
-		{
-			var t packet.String
-			r.Legacy(&t)
-		}
+		r.SkipString()
 	}
 	if r.Bool() {
-		{
-			var t packet.String
-			r.Legacy(&t)
-		}
+		r.SkipString()
 	}
 	r.Skip(1)
 }

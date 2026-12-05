@@ -4,6 +4,8 @@ import (
 	"bytes"
 	"testing"
 
+	pk "github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
+	"github.com/KonjacBot/minego/v2/pkg/mc/wire"
 	"github.com/KonjacBot/minego/v2/pkg/protocol/packet/game/client"
 )
 
@@ -63,6 +65,53 @@ func BenchmarkPacketEncode(b *testing.B) {
 				if _, err := p.WriteTo(&buf); err != nil {
 					b.Fatal(err)
 				}
+			}
+		})
+	}
+}
+
+func BenchmarkPacketDecodeWire(b *testing.B) {
+	for name, p := range benchPackets() {
+		data, err := wire.Marshal(p.(wire.Encoder))
+		if err != nil {
+			b.Fatal(err)
+		}
+		b.Run(name, func(b *testing.B) {
+			b.ReportAllocs()
+			b.SetBytes(int64(len(data)))
+			var r wire.Reader
+			for b.Loop() {
+				r.Reset(data)
+				pkt := client.ClientboundPackets[p.PacketID()]()
+				pkt.(wire.Decoder).Decode(&r)
+				if r.Err() != nil {
+					b.Fatal(r.Err())
+				}
+			}
+		})
+	}
+}
+
+func BenchmarkPacketEncodeWire(b *testing.B) {
+	for name, p := range benchPackets() {
+		e := p.(wire.Encoder)
+		b.Run(name, func(b *testing.B) {
+			b.ReportAllocs()
+			w := wire.NewWriter(e.Len())
+			for b.Loop() {
+				w.Reset()
+				e.Encode(w)
+			}
+		})
+	}
+}
+
+func BenchmarkPacketMarshal(b *testing.B) {
+	for name, p := range benchPackets() {
+		b.Run(name, func(b *testing.B) {
+			b.ReportAllocs()
+			for b.Loop() {
+				_ = pk.Marshal(p.PacketID(), p)
 			}
 		})
 	}

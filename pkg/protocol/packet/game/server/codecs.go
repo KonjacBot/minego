@@ -1042,7 +1042,7 @@ func (c EntityTagQuery) WriteTo(w io.Writer) (int64, error) { return wire.WriteT
 func (c *Interact) Decode(r *wire.Reader) {
 	c.EntityID = r.VarInt()
 	c.Hand = r.VarInt()
-	r.Legacy(&c.Location)
+	c.Location.Decode(r)
 	c.UsingSecondaryAction = r.Bool()
 }
 
@@ -1050,7 +1050,7 @@ func (c *Interact) Decode(r *wire.Reader) {
 func (c Interact) Encode(w *wire.Writer) {
 	w.VarInt(c.EntityID)
 	w.VarInt(c.Hand)
-	w.Legacy(&c.Location)
+	c.Location.Encode(w)
 	w.Bool(c.UsingSecondaryAction)
 }
 
@@ -1059,7 +1059,7 @@ func (c Interact) Len() int {
 	n := 1
 	n += wire.VarIntLen(c.EntityID)
 	n += wire.VarIntLen(c.Hand)
-	n += wire.LegacyLen(&c.Location)
+	n += c.Location.Len()
 	return n
 }
 
@@ -1067,10 +1067,7 @@ func (c Interact) Len() int {
 func (*Interact) Skip(r *wire.Reader) {
 	r.SkipVarInt()
 	r.SkipVarInt()
-	{
-		var t protocol.LpVec3
-		r.Legacy(&t)
-	}
+	(*protocol.LpVec3)(nil).Skip(r)
 	r.Skip(1)
 }
 

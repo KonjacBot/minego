@@ -298,7 +298,7 @@ func (c BannerPatterns) WriteTo(w io.Writer) (int64, error) { return wire.WriteT
 func (c *BannerLayer) Decode(r *wire.Reader) {
 	c.Pattern = r.VarInt()
 	if c.Pattern == 0 {
-		r.Legacy(&c.AssetID)
+		c.AssetID = packet.String(r.Str())
 	}
 	if c.Pattern == 0 {
 		c.TranslationKey = r.Str()
@@ -310,7 +310,7 @@ func (c *BannerLayer) Decode(r *wire.Reader) {
 func (c BannerLayer) Encode(w *wire.Writer) {
 	w.VarInt(c.Pattern)
 	if c.Pattern == 0 {
-		w.Legacy(&c.AssetID)
+		w.String(string(c.AssetID))
 	}
 	if c.Pattern == 0 {
 		w.String(c.TranslationKey)
@@ -323,7 +323,7 @@ func (c BannerLayer) Len() int {
 	n := 0
 	n += wire.VarIntLen(c.Pattern)
 	if c.Pattern == 0 {
-		n += wire.LegacyLen(&c.AssetID)
+		n += wire.StringLen(string(c.AssetID))
 	}
 	if c.Pattern == 0 {
 		n += wire.StringLen(c.TranslationKey)
@@ -337,10 +337,7 @@ func (*BannerLayer) Skip(r *wire.Reader) {
 	var v_Pattern int32
 	v_Pattern = r.VarInt()
 	if v_Pattern == 0 {
-		{
-			var t packet.String
-			r.Legacy(&t)
-		}
+		r.SkipString()
 	}
 	if v_Pattern == 0 {
 		r.SkipString()
@@ -1472,7 +1469,7 @@ func (c Consumable) WriteTo(w io.Writer) (int64, error) { return wire.WriteTo(w,
 
 // Decode reads SoundEvent from r.
 func (c *SoundEvent) Decode(r *wire.Reader) {
-	r.Legacy(&c.SoundEventID)
+	c.SoundEventID = packet.String(r.Str())
 	c.HasFixedRange = r.Bool()
 	if c.HasFixedRange {
 		c.FixedRange = r.Float32()
@@ -1481,7 +1478,7 @@ func (c *SoundEvent) Decode(r *wire.Reader) {
 
 // Encode writes SoundEvent to w.
 func (c SoundEvent) Encode(w *wire.Writer) {
-	w.Legacy(&c.SoundEventID)
+	w.String(string(c.SoundEventID))
 	w.Bool(c.HasFixedRange)
 	if c.HasFixedRange {
 		w.Float32(c.FixedRange)
@@ -1491,7 +1488,7 @@ func (c SoundEvent) Encode(w *wire.Writer) {
 // Len is the encoded size of SoundEvent.
 func (c SoundEvent) Len() int {
 	n := 1
-	n += wire.LegacyLen(&c.SoundEventID)
+	n += wire.StringLen(string(c.SoundEventID))
 	if c.HasFixedRange {
 		n += 4
 	}
@@ -1500,10 +1497,7 @@ func (c SoundEvent) Len() int {
 
 // Skip advances r over one SoundEvent without building it.
 func (*SoundEvent) Skip(r *wire.Reader) {
-	{
-		var t packet.String
-		r.Legacy(&t)
-	}
+	r.SkipString()
 	var v_HasFixedRange bool
 	v_HasFixedRange = r.Bool()
 	if v_HasFixedRange {
@@ -2054,11 +2048,11 @@ func (c *DamageTypeData) Decode(r *wire.Reader) {
 	c.Exhaustion = r.Float32()
 	c.Effects.Has = packet.Boolean(r.Bool())
 	if c.Effects.Has {
-		r.Legacy(&c.Effects.Val)
+		c.Effects.Val = packet.String(r.Str())
 	}
 	c.DeathMessageType.Has = packet.Boolean(r.Bool())
 	if c.DeathMessageType.Has {
-		r.Legacy(&c.DeathMessageType.Val)
+		c.DeathMessageType.Val = packet.String(r.Str())
 	}
 }
 
@@ -2069,11 +2063,11 @@ func (c DamageTypeData) Encode(w *wire.Writer) {
 	w.Float32(c.Exhaustion)
 	w.Bool(bool(c.Effects.Has))
 	if c.Effects.Has {
-		w.Legacy(&c.Effects.Val)
+		w.String(string(c.Effects.Val))
 	}
 	w.Bool(bool(c.DeathMessageType.Has))
 	if c.DeathMessageType.Has {
-		w.Legacy(&c.DeathMessageType.Val)
+		w.String(string(c.DeathMessageType.Val))
 	}
 }
 
@@ -2084,11 +2078,11 @@ func (c DamageTypeData) Len() int {
 	n += wire.StringLen(c.Scaling)
 	n++
 	if c.Effects.Has {
-		n += wire.LegacyLen(&c.Effects.Val)
+		n += wire.StringLen(string(c.Effects.Val))
 	}
 	n++
 	if c.DeathMessageType.Has {
-		n += wire.LegacyLen(&c.DeathMessageType.Val)
+		n += wire.StringLen(string(c.DeathMessageType.Val))
 	}
 	return n
 }
@@ -2099,16 +2093,10 @@ func (*DamageTypeData) Skip(r *wire.Reader) {
 	r.SkipString()
 	r.Skip(4)
 	if r.Bool() {
-		{
-			var t packet.String
-			r.Legacy(&t)
-		}
+		r.SkipString()
 	}
 	if r.Bool() {
-		{
-			var t packet.String
-			r.Legacy(&t)
-		}
+		r.SkipString()
 	}
 }
 
@@ -2459,11 +2447,11 @@ func (c *Equippable) Decode(r *wire.Reader) {
 	}
 	c.Model.Has = packet.Boolean(r.Bool())
 	if c.Model.Has {
-		r.Legacy(&c.Model.Val)
+		c.Model.Val = packet.String(r.Str())
 	}
 	c.CameraOverlay.Has = packet.Boolean(r.Bool())
 	if c.CameraOverlay.Has {
-		r.Legacy(&c.CameraOverlay.Val)
+		c.CameraOverlay.Val = packet.String(r.Str())
 	}
 	c.AllowedEntities.Has = packet.Boolean(r.Bool())
 	if c.AllowedEntities.Has {
@@ -2497,11 +2485,11 @@ func (c Equippable) Encode(w *wire.Writer) {
 	}
 	w.Bool(bool(c.Model.Has))
 	if c.Model.Has {
-		w.Legacy(&c.Model.Val)
+		w.String(string(c.Model.Val))
 	}
 	w.Bool(bool(c.CameraOverlay.Has))
 	if c.CameraOverlay.Has {
-		w.Legacy(&c.CameraOverlay.Val)
+		w.String(string(c.CameraOverlay.Val))
 	}
 	w.Bool(bool(c.AllowedEntities.Has))
 	if c.AllowedEntities.Has {
@@ -2536,11 +2524,11 @@ func (c Equippable) Len() int {
 	}
 	n++
 	if c.Model.Has {
-		n += wire.LegacyLen(&c.Model.Val)
+		n += wire.StringLen(string(c.Model.Val))
 	}
 	n++
 	if c.CameraOverlay.Has {
-		n += wire.LegacyLen(&c.CameraOverlay.Val)
+		n += wire.StringLen(string(c.CameraOverlay.Val))
 	}
 	n++
 	if c.AllowedEntities.Has {
@@ -2564,16 +2552,10 @@ func (*Equippable) Skip(r *wire.Reader) {
 		(*SoundEvent)(nil).Skip(r)
 	}
 	if r.Bool() {
-		{
-			var t packet.String
-			r.Legacy(&t)
-		}
+		r.SkipString()
 	}
 	if r.Bool() {
-		{
-			var t packet.String
-			r.Legacy(&t)
-		}
+		r.SkipString()
 	}
 	if r.Bool() {
 		{
@@ -3037,27 +3019,24 @@ func (c IntangibleProjectile) WriteTo(w io.Writer) (int64, error) { return wire.
 
 // Decode reads ItemModel from r.
 func (c *ItemModel) Decode(r *wire.Reader) {
-	r.Legacy(&c.Model)
+	c.Model = packet.String(r.Str())
 }
 
 // Encode writes ItemModel to w.
 func (c ItemModel) Encode(w *wire.Writer) {
-	w.Legacy(&c.Model)
+	w.String(string(c.Model))
 }
 
 // Len is the encoded size of ItemModel.
 func (c ItemModel) Len() int {
 	n := 0
-	n += wire.LegacyLen(&c.Model)
+	n += wire.StringLen(string(c.Model))
 	return n
 }
 
 // Skip advances r over one ItemModel without building it.
 func (*ItemModel) Skip(r *wire.Reader) {
-	{
-		var t packet.String
-		r.Legacy(&t)
-	}
+	r.SkipString()
 }
 
 // ReadFrom decodes c from an io.Reader; see Decode.
@@ -3689,27 +3668,24 @@ func (c MooshroomVariant) WriteTo(w io.Writer) (int64, error) { return wire.Writ
 
 // Decode reads NoteBlockSound from r.
 func (c *NoteBlockSound) Decode(r *wire.Reader) {
-	r.Legacy(&c.Sound)
+	c.Sound = packet.String(r.Str())
 }
 
 // Encode writes NoteBlockSound to w.
 func (c NoteBlockSound) Encode(w *wire.Writer) {
-	w.Legacy(&c.Sound)
+	w.String(string(c.Sound))
 }
 
 // Len is the encoded size of NoteBlockSound.
 func (c NoteBlockSound) Len() int {
 	n := 0
-	n += wire.LegacyLen(&c.Sound)
+	n += wire.StringLen(string(c.Sound))
 	return n
 }
 
 // Skip advances r over one NoteBlockSound without building it.
 func (*NoteBlockSound) Skip(r *wire.Reader) {
-	{
-		var t packet.String
-		r.Legacy(&t)
-	}
+	r.SkipString()
 }
 
 // ReadFrom decodes c from an io.Reader; see Decode.
@@ -3801,7 +3777,7 @@ func (c PaintingVariant) WriteTo(w io.Writer) (int64, error) { return wire.Write
 func (c *PaintingVariantData) Decode(r *wire.Reader) {
 	c.Width = r.VarInt()
 	c.Height = r.VarInt()
-	r.Legacy(&c.AssetID)
+	c.AssetID = packet.String(r.Str())
 	c.Title.Has = packet.Boolean(r.Bool())
 	if c.Title.Has {
 		r.Legacy(&c.Title.Val)
@@ -3816,7 +3792,7 @@ func (c *PaintingVariantData) Decode(r *wire.Reader) {
 func (c PaintingVariantData) Encode(w *wire.Writer) {
 	w.VarInt(c.Width)
 	w.VarInt(c.Height)
-	w.Legacy(&c.AssetID)
+	w.String(string(c.AssetID))
 	w.Bool(bool(c.Title.Has))
 	if c.Title.Has {
 		w.Legacy(&c.Title.Val)
@@ -3832,7 +3808,7 @@ func (c PaintingVariantData) Len() int {
 	n := 0
 	n += wire.VarIntLen(c.Width)
 	n += wire.VarIntLen(c.Height)
-	n += wire.LegacyLen(&c.AssetID)
+	n += wire.StringLen(string(c.AssetID))
 	n++
 	if c.Title.Has {
 		n += wire.LegacyLen(&c.Title.Val)
@@ -3848,10 +3824,7 @@ func (c PaintingVariantData) Len() int {
 func (*PaintingVariantData) Skip(r *wire.Reader) {
 	r.SkipVarInt()
 	r.SkipVarInt()
-	{
-		var t packet.String
-		r.Legacy(&t)
-	}
+	r.SkipString()
 	if r.Bool() {
 		{
 			var t chat.Message
@@ -4919,11 +4892,11 @@ func (c *ToolRule) Decode(r *wire.Reader) {
 	r.Legacy(&c.Blocks)
 	c.Speed.Has = packet.Boolean(r.Bool())
 	if c.Speed.Has {
-		r.Legacy(&c.Speed.Val)
+		c.Speed.Val = packet.Float(r.Float32())
 	}
 	c.CorrectDropForBlocks.Has = packet.Boolean(r.Bool())
 	if c.CorrectDropForBlocks.Has {
-		r.Legacy(&c.CorrectDropForBlocks.Val)
+		c.CorrectDropForBlocks.Val = packet.Boolean(r.Bool())
 	}
 }
 
@@ -4932,11 +4905,11 @@ func (c ToolRule) Encode(w *wire.Writer) {
 	w.Legacy(&c.Blocks)
 	w.Bool(bool(c.Speed.Has))
 	if c.Speed.Has {
-		w.Legacy(&c.Speed.Val)
+		w.Float32(float32(c.Speed.Val))
 	}
 	w.Bool(bool(c.CorrectDropForBlocks.Has))
 	if c.CorrectDropForBlocks.Has {
-		w.Legacy(&c.CorrectDropForBlocks.Val)
+		w.Bool(bool(c.CorrectDropForBlocks.Val))
 	}
 }
 
@@ -4946,11 +4919,11 @@ func (c ToolRule) Len() int {
 	n += wire.LegacyLen(&c.Blocks)
 	n++
 	if c.Speed.Has {
-		n += wire.LegacyLen(&c.Speed.Val)
+		n += 4
 	}
 	n++
 	if c.CorrectDropForBlocks.Has {
-		n += wire.LegacyLen(&c.CorrectDropForBlocks.Val)
+		n += 1
 	}
 	return n
 }
@@ -4962,16 +4935,10 @@ func (*ToolRule) Skip(r *wire.Reader) {
 		r.Legacy(&t)
 	}
 	if r.Bool() {
-		{
-			var t packet.Float
-			r.Legacy(&t)
-		}
+		r.Skip(4)
 	}
 	if r.Bool() {
-		{
-			var t packet.Boolean
-			r.Legacy(&t)
-		}
+		r.Skip(1)
 	}
 }
 
@@ -5033,27 +5000,24 @@ func (c TooltipDisplay) WriteTo(w io.Writer) (int64, error) { return wire.WriteT
 
 // Decode reads TooltipStyle from r.
 func (c *TooltipStyle) Decode(r *wire.Reader) {
-	r.Legacy(&c.Style)
+	c.Style = packet.String(r.Str())
 }
 
 // Encode writes TooltipStyle to w.
 func (c TooltipStyle) Encode(w *wire.Writer) {
-	w.Legacy(&c.Style)
+	w.String(string(c.Style))
 }
 
 // Len is the encoded size of TooltipStyle.
 func (c TooltipStyle) Len() int {
 	n := 0
-	n += wire.LegacyLen(&c.Style)
+	n += wire.StringLen(string(c.Style))
 	return n
 }
 
 // Skip advances r over one TooltipStyle without building it.
 func (*TooltipStyle) Skip(r *wire.Reader) {
-	{
-		var t packet.String
-		r.Legacy(&t)
-	}
+	r.SkipString()
 }
 
 // ReadFrom decodes c from an io.Reader; see Decode.
@@ -5200,30 +5164,27 @@ func (c TrimMaterial) WriteTo(w io.Writer) (int64, error) { return wire.WriteTo(
 
 // Decode reads TrimOverride from r.
 func (c *TrimOverride) Decode(r *wire.Reader) {
-	r.Legacy(&c.MaterialType)
+	c.MaterialType = packet.String(r.Str())
 	c.OverrideAssetName = r.Str()
 }
 
 // Encode writes TrimOverride to w.
 func (c TrimOverride) Encode(w *wire.Writer) {
-	w.Legacy(&c.MaterialType)
+	w.String(string(c.MaterialType))
 	w.String(c.OverrideAssetName)
 }
 
 // Len is the encoded size of TrimOverride.
 func (c TrimOverride) Len() int {
 	n := 0
-	n += wire.LegacyLen(&c.MaterialType)
+	n += wire.StringLen(string(c.MaterialType))
 	n += wire.StringLen(c.OverrideAssetName)
 	return n
 }
 
 // Skip advances r over one TrimOverride without building it.
 func (*TrimOverride) Skip(r *wire.Reader) {
-	{
-		var t packet.String
-		r.Legacy(&t)
-	}
+	r.SkipString()
 	r.SkipString()
 }
 
@@ -5383,7 +5344,7 @@ func (c *UseCooldown) Decode(r *wire.Reader) {
 	c.Seconds = r.Float32()
 	c.CooldownGroup.Has = packet.Boolean(r.Bool())
 	if c.CooldownGroup.Has {
-		r.Legacy(&c.CooldownGroup.Val)
+		c.CooldownGroup.Val = packet.String(r.Str())
 	}
 }
 
@@ -5392,7 +5353,7 @@ func (c UseCooldown) Encode(w *wire.Writer) {
 	w.Float32(c.Seconds)
 	w.Bool(bool(c.CooldownGroup.Has))
 	if c.CooldownGroup.Has {
-		w.Legacy(&c.CooldownGroup.Val)
+		w.String(string(c.CooldownGroup.Val))
 	}
 }
 
@@ -5401,7 +5362,7 @@ func (c UseCooldown) Len() int {
 	n := 4
 	n++
 	if c.CooldownGroup.Has {
-		n += wire.LegacyLen(&c.CooldownGroup.Val)
+		n += wire.StringLen(string(c.CooldownGroup.Val))
 	}
 	return n
 }
@@ -5410,10 +5371,7 @@ func (c UseCooldown) Len() int {
 func (*UseCooldown) Skip(r *wire.Reader) {
 	r.Skip(4)
 	if r.Bool() {
-		{
-			var t packet.String
-			r.Legacy(&t)
-		}
+		r.SkipString()
 	}
 }
 
@@ -5681,7 +5639,7 @@ func (c *WritableBookPage) Decode(r *wire.Reader) {
 	c.RawContent = r.Str()
 	c.FilteredContent.Has = packet.Boolean(r.Bool())
 	if c.FilteredContent.Has {
-		r.Legacy(&c.FilteredContent.Val)
+		c.FilteredContent.Val = packet.String(r.Str())
 	}
 }
 
@@ -5690,7 +5648,7 @@ func (c WritableBookPage) Encode(w *wire.Writer) {
 	w.String(c.RawContent)
 	w.Bool(bool(c.FilteredContent.Has))
 	if c.FilteredContent.Has {
-		w.Legacy(&c.FilteredContent.Val)
+		w.String(string(c.FilteredContent.Val))
 	}
 }
 
@@ -5700,7 +5658,7 @@ func (c WritableBookPage) Len() int {
 	n += wire.StringLen(c.RawContent)
 	n++
 	if c.FilteredContent.Has {
-		n += wire.LegacyLen(&c.FilteredContent.Val)
+		n += wire.StringLen(string(c.FilteredContent.Val))
 	}
 	return n
 }
@@ -5709,10 +5667,7 @@ func (c WritableBookPage) Len() int {
 func (*WritableBookPage) Skip(r *wire.Reader) {
 	r.SkipString()
 	if r.Bool() {
-		{
-			var t packet.String
-			r.Legacy(&t)
-		}
+		r.SkipString()
 	}
 }
 
@@ -5727,7 +5682,7 @@ func (c *WrittenBookContent) Decode(r *wire.Reader) {
 	c.RawTitle = r.Str()
 	c.FilteredTitle.Has = packet.Boolean(r.Bool())
 	if c.FilteredTitle.Has {
-		r.Legacy(&c.FilteredTitle.Val)
+		c.FilteredTitle.Val = packet.String(r.Str())
 	}
 	c.Author = r.Str()
 	c.Generation = r.VarInt()
@@ -5748,7 +5703,7 @@ func (c WrittenBookContent) Encode(w *wire.Writer) {
 	w.String(c.RawTitle)
 	w.Bool(bool(c.FilteredTitle.Has))
 	if c.FilteredTitle.Has {
-		w.Legacy(&c.FilteredTitle.Val)
+		w.String(string(c.FilteredTitle.Val))
 	}
 	w.String(c.Author)
 	w.VarInt(c.Generation)
@@ -5765,7 +5720,7 @@ func (c WrittenBookContent) Len() int {
 	n += wire.StringLen(c.RawTitle)
 	n++
 	if c.FilteredTitle.Has {
-		n += wire.LegacyLen(&c.FilteredTitle.Val)
+		n += wire.StringLen(string(c.FilteredTitle.Val))
 	}
 	n += wire.StringLen(c.Author)
 	n += wire.VarIntLen(c.Generation)
@@ -5780,10 +5735,7 @@ func (c WrittenBookContent) Len() int {
 func (*WrittenBookContent) Skip(r *wire.Reader) {
 	r.SkipString()
 	if r.Bool() {
-		{
-			var t packet.String
-			r.Legacy(&t)
-		}
+		r.SkipString()
 	}
 	r.SkipString()
 	r.SkipVarInt()

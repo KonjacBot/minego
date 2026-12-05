@@ -29,10 +29,10 @@ func (c *AddEntity) Decode(r *wire.Reader) {
 	c.X = r.Float64()
 	c.Y = r.Float64()
 	c.Z = r.Float64()
-	r.Legacy(&c.Velocity)
-	r.Legacy(&c.Pitch)
-	r.Legacy(&c.Yaw)
-	r.Legacy(&c.HeadYaw)
+	c.Velocity.Decode(r)
+	c.Pitch = packet.Angle(r.Int8())
+	c.Yaw = packet.Angle(r.Int8())
+	c.HeadYaw = packet.Angle(r.Int8())
 	c.Data = r.VarInt()
 }
 
@@ -44,22 +44,19 @@ func (c AddEntity) Encode(w *wire.Writer) {
 	w.Float64(c.X)
 	w.Float64(c.Y)
 	w.Float64(c.Z)
-	w.Legacy(&c.Velocity)
-	w.Legacy(&c.Pitch)
-	w.Legacy(&c.Yaw)
-	w.Legacy(&c.HeadYaw)
+	c.Velocity.Encode(w)
+	w.Int8(int8(c.Pitch))
+	w.Int8(int8(c.Yaw))
+	w.Int8(int8(c.HeadYaw))
 	w.VarInt(c.Data)
 }
 
 // Len is the encoded size of AddEntity.
 func (c AddEntity) Len() int {
-	n := 40
+	n := 43
 	n += wire.VarIntLen(c.ID)
 	n += wire.VarIntLen(c.Type)
-	n += wire.LegacyLen(&c.Velocity)
-	n += wire.LegacyLen(&c.Pitch)
-	n += wire.LegacyLen(&c.Yaw)
-	n += wire.LegacyLen(&c.HeadYaw)
+	n += c.Velocity.Len()
 	n += wire.VarIntLen(c.Data)
 	return n
 }
@@ -72,22 +69,10 @@ func (*AddEntity) Skip(r *wire.Reader) {
 	r.Skip(8)
 	r.Skip(8)
 	r.Skip(8)
-	{
-		var t protocol.LpVec3
-		r.Legacy(&t)
-	}
-	{
-		var t packet.Angle
-		r.Legacy(&t)
-	}
-	{
-		var t packet.Angle
-		r.Legacy(&t)
-	}
-	{
-		var t packet.Angle
-		r.Legacy(&t)
-	}
+	(*protocol.LpVec3)(nil).Skip(r)
+	r.Skip(1)
+	r.Skip(1)
+	r.Skip(1)
 	r.SkipVarInt()
 }
 
@@ -1081,27 +1066,24 @@ func (c ContainerSetSlot) WriteTo(w io.Writer) (int64, error) { return wire.Writ
 
 // Decode reads CookieRequest from r.
 func (c *CookieRequest) Decode(r *wire.Reader) {
-	r.Legacy(&c.Key)
+	c.Key = packet.String(r.Str())
 }
 
 // Encode writes CookieRequest to w.
 func (c CookieRequest) Encode(w *wire.Writer) {
-	w.Legacy(&c.Key)
+	w.String(string(c.Key))
 }
 
 // Len is the encoded size of CookieRequest.
 func (c CookieRequest) Len() int {
 	n := 0
-	n += wire.LegacyLen(&c.Key)
+	n += wire.StringLen(string(c.Key))
 	return n
 }
 
 // Skip advances r over one CookieRequest without building it.
 func (*CookieRequest) Skip(r *wire.Reader) {
-	{
-		var t packet.String
-		r.Legacy(&t)
-	}
+	r.SkipString()
 }
 
 // ReadFrom decodes c from an io.Reader; see Decode.
@@ -1195,30 +1177,27 @@ func (c CustomChatCompletions) WriteTo(w io.Writer) (int64, error) { return wire
 
 // Decode reads CustomPayload from r.
 func (c *CustomPayload) Decode(r *wire.Reader) {
-	r.Legacy(&c.Channel)
+	c.Channel = packet.String(r.Str())
 	c.Data = []byte(r.Rest())
 }
 
 // Encode writes CustomPayload to w.
 func (c CustomPayload) Encode(w *wire.Writer) {
-	w.Legacy(&c.Channel)
+	w.String(string(c.Channel))
 	w.Raw([]byte(c.Data))
 }
 
 // Len is the encoded size of CustomPayload.
 func (c CustomPayload) Len() int {
 	n := 0
-	n += wire.LegacyLen(&c.Channel)
+	n += wire.StringLen(string(c.Channel))
 	n += len(c.Data)
 	return n
 }
 
 // Skip advances r over one CustomPayload without building it.
 func (*CustomPayload) Skip(r *wire.Reader) {
-	{
-		var t packet.String
-		r.Legacy(&t)
-	}
+	r.SkipString()
 	r.Skip(r.Len())
 }
 
@@ -2668,8 +2647,8 @@ func (c *UpdateEntityPositionAndRotation) Decode(r *wire.Reader) {
 	c.DeltaX = r.Int16()
 	c.DeltaY = r.Int16()
 	c.DeltaZ = r.Int16()
-	r.Legacy(&c.Yaw)
-	r.Legacy(&c.Pitch)
+	c.Yaw = packet.Angle(r.Int8())
+	c.Pitch = packet.Angle(r.Int8())
 	c.OnGround = r.Bool()
 }
 
@@ -2679,17 +2658,15 @@ func (c UpdateEntityPositionAndRotation) Encode(w *wire.Writer) {
 	w.Int16(c.DeltaX)
 	w.Int16(c.DeltaY)
 	w.Int16(c.DeltaZ)
-	w.Legacy(&c.Yaw)
-	w.Legacy(&c.Pitch)
+	w.Int8(int8(c.Yaw))
+	w.Int8(int8(c.Pitch))
 	w.Bool(c.OnGround)
 }
 
 // Len is the encoded size of UpdateEntityPositionAndRotation.
 func (c UpdateEntityPositionAndRotation) Len() int {
-	n := 7
+	n := 9
 	n += wire.VarIntLen(c.EntityID)
-	n += wire.LegacyLen(&c.Yaw)
-	n += wire.LegacyLen(&c.Pitch)
 	return n
 }
 
@@ -2699,14 +2676,8 @@ func (*UpdateEntityPositionAndRotation) Skip(r *wire.Reader) {
 	r.Skip(2)
 	r.Skip(2)
 	r.Skip(2)
-	{
-		var t packet.Angle
-		r.Legacy(&t)
-	}
-	{
-		var t packet.Angle
-		r.Legacy(&t)
-	}
+	r.Skip(1)
+	r.Skip(1)
 	r.Skip(1)
 }
 
@@ -2723,39 +2694,31 @@ func (c UpdateEntityPositionAndRotation) WriteTo(w io.Writer) (int64, error) {
 // Decode reads UpdateEntityRotation from r.
 func (c *UpdateEntityRotation) Decode(r *wire.Reader) {
 	c.EntityID = r.VarInt()
-	r.Legacy(&c.Yaw)
-	r.Legacy(&c.Pitch)
+	c.Yaw = packet.Angle(r.Int8())
+	c.Pitch = packet.Angle(r.Int8())
 	c.OnGround = r.Bool()
 }
 
 // Encode writes UpdateEntityRotation to w.
 func (c UpdateEntityRotation) Encode(w *wire.Writer) {
 	w.VarInt(c.EntityID)
-	w.Legacy(&c.Yaw)
-	w.Legacy(&c.Pitch)
+	w.Int8(int8(c.Yaw))
+	w.Int8(int8(c.Pitch))
 	w.Bool(c.OnGround)
 }
 
 // Len is the encoded size of UpdateEntityRotation.
 func (c UpdateEntityRotation) Len() int {
-	n := 1
+	n := 3
 	n += wire.VarIntLen(c.EntityID)
-	n += wire.LegacyLen(&c.Yaw)
-	n += wire.LegacyLen(&c.Pitch)
 	return n
 }
 
 // Skip advances r over one UpdateEntityRotation without building it.
 func (*UpdateEntityRotation) Skip(r *wire.Reader) {
 	r.SkipVarInt()
-	{
-		var t packet.Angle
-		r.Legacy(&t)
-	}
-	{
-		var t packet.Angle
-		r.Legacy(&t)
-	}
+	r.Skip(1)
+	r.Skip(1)
 	r.Skip(1)
 }
 
@@ -2773,8 +2736,8 @@ func (c *MinecartStep) Decode(r *wire.Reader) {
 	c.VelocityX = r.Float64()
 	c.VelocityY = r.Float64()
 	c.VelocityZ = r.Float64()
-	r.Legacy(&c.Yaw)
-	r.Legacy(&c.Pitch)
+	c.Yaw = packet.Angle(r.Int8())
+	c.Pitch = packet.Angle(r.Int8())
 	c.Weight = r.Float32()
 }
 
@@ -2786,17 +2749,14 @@ func (c MinecartStep) Encode(w *wire.Writer) {
 	w.Float64(c.VelocityX)
 	w.Float64(c.VelocityY)
 	w.Float64(c.VelocityZ)
-	w.Legacy(&c.Yaw)
-	w.Legacy(&c.Pitch)
+	w.Int8(int8(c.Yaw))
+	w.Int8(int8(c.Pitch))
 	w.Float32(c.Weight)
 }
 
 // Len is the encoded size of MinecartStep.
 func (c MinecartStep) Len() int {
-	n := 52
-	n += wire.LegacyLen(&c.Yaw)
-	n += wire.LegacyLen(&c.Pitch)
-	return n
+	return 54
 }
 
 // Skip advances r over one MinecartStep without building it.
@@ -2807,14 +2767,8 @@ func (*MinecartStep) Skip(r *wire.Reader) {
 	r.Skip(8)
 	r.Skip(8)
 	r.Skip(8)
-	{
-		var t packet.Angle
-		r.Legacy(&t)
-	}
-	{
-		var t packet.Angle
-		r.Legacy(&t)
-	}
+	r.Skip(1)
+	r.Skip(1)
 	r.Skip(4)
 }
 
@@ -4310,30 +4264,26 @@ func (c Respawn) WriteTo(w io.Writer) (int64, error) { return wire.WriteTo(w, c)
 // Decode reads SetHeadRotation from r.
 func (c *SetHeadRotation) Decode(r *wire.Reader) {
 	c.EntityID = r.VarInt()
-	r.Legacy(&c.HeadYaw)
+	c.HeadYaw = packet.Angle(r.Int8())
 }
 
 // Encode writes SetHeadRotation to w.
 func (c SetHeadRotation) Encode(w *wire.Writer) {
 	w.VarInt(c.EntityID)
-	w.Legacy(&c.HeadYaw)
+	w.Int8(int8(c.HeadYaw))
 }
 
 // Len is the encoded size of SetHeadRotation.
 func (c SetHeadRotation) Len() int {
-	n := 0
+	n := 1
 	n += wire.VarIntLen(c.EntityID)
-	n += wire.LegacyLen(&c.HeadYaw)
 	return n
 }
 
 // Skip advances r over one SetHeadRotation without building it.
 func (*SetHeadRotation) Skip(r *wire.Reader) {
 	r.SkipVarInt()
-	{
-		var t packet.Angle
-		r.Legacy(&t)
-	}
+	r.Skip(1)
 }
 
 // ReadFrom decodes c from an io.Reader; see Decode.
@@ -4885,7 +4835,7 @@ func (c SetCursorItem) WriteTo(w io.Writer) (int64, error) { return wire.WriteTo
 
 // Decode reads SetDefaultSpawnPosition from r.
 func (c *SetDefaultSpawnPosition) Decode(r *wire.Reader) {
-	r.Legacy(&c.DimensionName)
+	c.DimensionName = packet.String(r.Str())
 	c.Location.X, c.Location.Y, c.Location.Z = r.Position()
 	c.Yaw = r.Float32()
 	c.Pitch = r.Float32()
@@ -4893,7 +4843,7 @@ func (c *SetDefaultSpawnPosition) Decode(r *wire.Reader) {
 
 // Encode writes SetDefaultSpawnPosition to w.
 func (c SetDefaultSpawnPosition) Encode(w *wire.Writer) {
-	w.Legacy(&c.DimensionName)
+	w.String(string(c.DimensionName))
 	w.Position(c.Location.X, c.Location.Y, c.Location.Z)
 	w.Float32(c.Yaw)
 	w.Float32(c.Pitch)
@@ -4902,16 +4852,13 @@ func (c SetDefaultSpawnPosition) Encode(w *wire.Writer) {
 // Len is the encoded size of SetDefaultSpawnPosition.
 func (c SetDefaultSpawnPosition) Len() int {
 	n := 16
-	n += wire.LegacyLen(&c.DimensionName)
+	n += wire.StringLen(string(c.DimensionName))
 	return n
 }
 
 // Skip advances r over one SetDefaultSpawnPosition without building it.
 func (*SetDefaultSpawnPosition) Skip(r *wire.Reader) {
-	{
-		var t packet.String
-		r.Legacy(&t)
-	}
+	r.SkipString()
 	r.Skip(8)
 	r.Skip(4)
 	r.Skip(4)
@@ -5022,30 +4969,27 @@ func (c SetEntityLink) WriteTo(w io.Writer) (int64, error) { return wire.WriteTo
 // Decode reads SetEntityVelocity from r.
 func (c *SetEntityVelocity) Decode(r *wire.Reader) {
 	c.EntityID = r.VarInt()
-	r.Legacy(&c.Velocity)
+	c.Velocity.Decode(r)
 }
 
 // Encode writes SetEntityVelocity to w.
 func (c SetEntityVelocity) Encode(w *wire.Writer) {
 	w.VarInt(c.EntityID)
-	w.Legacy(&c.Velocity)
+	c.Velocity.Encode(w)
 }
 
 // Len is the encoded size of SetEntityVelocity.
 func (c SetEntityVelocity) Len() int {
 	n := 0
 	n += wire.VarIntLen(c.EntityID)
-	n += wire.LegacyLen(&c.Velocity)
+	n += c.Velocity.Len()
 	return n
 }
 
 // Skip advances r over one SetEntityVelocity without building it.
 func (*SetEntityVelocity) Skip(r *wire.Reader) {
 	r.SkipVarInt()
-	{
-		var t protocol.LpVec3
-		r.Legacy(&t)
-	}
+	(*protocol.LpVec3)(nil).Skip(r)
 }
 
 // ReadFrom decodes c from an io.Reader; see Decode.
@@ -5488,7 +5432,7 @@ func (c *UpdateTeamsCreateTeam) Decode(r *wire.Reader) {
 	c.CollisionRule = r.VarInt()
 	c.TeamColor.Has = packet.Boolean(r.Bool())
 	if c.TeamColor.Has {
-		r.Legacy(&c.TeamColor.Val)
+		c.TeamColor.Val = packet.VarInt(r.VarInt())
 	}
 	c.FriendlyFlags = r.Int8()
 	n109 := r.Count(1)
@@ -5511,7 +5455,7 @@ func (c UpdateTeamsCreateTeam) Encode(w *wire.Writer) {
 	w.VarInt(c.CollisionRule)
 	w.Bool(bool(c.TeamColor.Has))
 	if c.TeamColor.Has {
-		w.Legacy(&c.TeamColor.Val)
+		w.VarInt(int32(c.TeamColor.Val))
 	}
 	w.Int8(c.FriendlyFlags)
 	w.VarInt(int32(len(c.Entities)))
@@ -5530,7 +5474,7 @@ func (c UpdateTeamsCreateTeam) Len() int {
 	n += wire.VarIntLen(c.CollisionRule)
 	n++
 	if c.TeamColor.Has {
-		n += wire.LegacyLen(&c.TeamColor.Val)
+		n += wire.VarIntLen(int32(c.TeamColor.Val))
 	}
 	n += wire.VarIntLen(int32(len(c.Entities)))
 	for i111 := range c.Entities {
@@ -5556,10 +5500,7 @@ func (*UpdateTeamsCreateTeam) Skip(r *wire.Reader) {
 	r.SkipVarInt()
 	r.SkipVarInt()
 	if r.Bool() {
-		{
-			var t packet.VarInt
-			r.Legacy(&t)
-		}
+		r.SkipVarInt()
 	}
 	r.Skip(1)
 	{
@@ -5608,7 +5549,7 @@ func (c *UpdateTeamsUpdateTeam) Decode(r *wire.Reader) {
 	c.CollisionRule = r.VarInt()
 	c.TeamColor.Has = packet.Boolean(r.Bool())
 	if c.TeamColor.Has {
-		r.Legacy(&c.TeamColor.Val)
+		c.TeamColor.Val = packet.VarInt(r.VarInt())
 	}
 	c.FriendlyFlags = r.Int8()
 }
@@ -5622,7 +5563,7 @@ func (c UpdateTeamsUpdateTeam) Encode(w *wire.Writer) {
 	w.VarInt(c.CollisionRule)
 	w.Bool(bool(c.TeamColor.Has))
 	if c.TeamColor.Has {
-		w.Legacy(&c.TeamColor.Val)
+		w.VarInt(int32(c.TeamColor.Val))
 	}
 	w.Int8(c.FriendlyFlags)
 }
@@ -5637,7 +5578,7 @@ func (c UpdateTeamsUpdateTeam) Len() int {
 	n += wire.VarIntLen(c.CollisionRule)
 	n++
 	if c.TeamColor.Has {
-		n += wire.LegacyLen(&c.TeamColor.Val)
+		n += wire.VarIntLen(int32(c.TeamColor.Val))
 	}
 	return n
 }
@@ -5659,10 +5600,7 @@ func (*UpdateTeamsUpdateTeam) Skip(r *wire.Reader) {
 	r.SkipVarInt()
 	r.SkipVarInt()
 	if r.Bool() {
-		{
-			var t packet.VarInt
-			r.Legacy(&t)
-		}
+		r.SkipVarInt()
 	}
 	r.Skip(1)
 }
@@ -6864,7 +6802,7 @@ func (c *Advancement) Decode(r *wire.Reader) {
 	c.ID = r.Str()
 	c.ParentID.Has = packet.Boolean(r.Bool())
 	if c.ParentID.Has {
-		r.Legacy(&c.ParentID.Val)
+		c.ParentID.Val = packet.String(r.Str())
 	}
 	c.HasDisplayData = r.Bool()
 	if c.HasDisplayData {
@@ -6887,7 +6825,7 @@ func (c Advancement) Encode(w *wire.Writer) {
 	w.String(c.ID)
 	w.Bool(bool(c.ParentID.Has))
 	if c.ParentID.Has {
-		w.Legacy(&c.ParentID.Val)
+		w.String(string(c.ParentID.Val))
 	}
 	w.Bool(c.HasDisplayData)
 	if c.HasDisplayData {
@@ -6906,7 +6844,7 @@ func (c Advancement) Len() int {
 	n += wire.StringLen(c.ID)
 	n++
 	if c.ParentID.Has {
-		n += wire.LegacyLen(&c.ParentID.Val)
+		n += wire.StringLen(string(c.ParentID.Val))
 	}
 	if c.HasDisplayData {
 		n += c.DisplayData.Len()
@@ -6922,10 +6860,7 @@ func (c Advancement) Len() int {
 func (*Advancement) Skip(r *wire.Reader) {
 	r.SkipString()
 	if r.Bool() {
-		{
-			var t packet.String
-			r.Legacy(&t)
-		}
+		r.SkipString()
 	}
 	var v_HasDisplayData bool
 	v_HasDisplayData = r.Bool()

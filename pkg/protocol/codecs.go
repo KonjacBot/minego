@@ -71,7 +71,7 @@ func (c GameProfile) WriteTo(w io.Writer) (int64, error) { return wire.WriteTo(w
 func (c *PartialProfile) Decode(r *wire.Reader) {
 	c.Username.Has = packet.Boolean(r.Bool())
 	if c.Username.Has {
-		r.Legacy(&c.Username.Val)
+		c.Username.Val = packet.String(r.Str())
 	}
 	c.UUID.Has = packet.Boolean(r.Bool())
 	if c.UUID.Has {
@@ -92,7 +92,7 @@ func (c *PartialProfile) Decode(r *wire.Reader) {
 func (c PartialProfile) Encode(w *wire.Writer) {
 	w.Bool(bool(c.Username.Has))
 	if c.Username.Has {
-		w.Legacy(&c.Username.Val)
+		w.String(string(c.Username.Val))
 	}
 	w.Bool(bool(c.UUID.Has))
 	if c.UUID.Has {
@@ -109,7 +109,7 @@ func (c PartialProfile) Len() int {
 	n := 0
 	n++
 	if c.Username.Has {
-		n += wire.LegacyLen(&c.Username.Val)
+		n += wire.StringLen(string(c.Username.Val))
 	}
 	n++
 	if c.UUID.Has {
@@ -125,10 +125,7 @@ func (c PartialProfile) Len() int {
 // Skip advances r over one PartialProfile without building it.
 func (*PartialProfile) Skip(r *wire.Reader) {
 	if r.Bool() {
-		{
-			var t packet.String
-			r.Legacy(&t)
-		}
+		r.SkipString()
 	}
 	if r.Bool() {
 		r.Skip(16)
@@ -163,19 +160,19 @@ func (c *ResolvableProfile) Decode(r *wire.Reader) {
 	}
 	c.Body.Has = packet.Boolean(r.Bool())
 	if c.Body.Has {
-		r.Legacy(&c.Body.Val)
+		c.Body.Val = packet.String(r.Str())
 	}
 	c.Cape.Has = packet.Boolean(r.Bool())
 	if c.Cape.Has {
-		r.Legacy(&c.Cape.Val)
+		c.Cape.Val = packet.String(r.Str())
 	}
 	c.Elytra.Has = packet.Boolean(r.Bool())
 	if c.Elytra.Has {
-		r.Legacy(&c.Elytra.Val)
+		c.Elytra.Val = packet.String(r.Str())
 	}
 	c.Model.Has = packet.Boolean(r.Bool())
 	if c.Model.Has {
-		r.Legacy(&c.Model.Val)
+		c.Model.Val = packet.Boolean(r.Bool())
 	}
 }
 
@@ -198,19 +195,19 @@ func (c ResolvableProfile) Encode(w *wire.Writer) {
 	}
 	w.Bool(bool(c.Body.Has))
 	if c.Body.Has {
-		w.Legacy(&c.Body.Val)
+		w.String(string(c.Body.Val))
 	}
 	w.Bool(bool(c.Cape.Has))
 	if c.Cape.Has {
-		w.Legacy(&c.Cape.Val)
+		w.String(string(c.Cape.Val))
 	}
 	w.Bool(bool(c.Elytra.Has))
 	if c.Elytra.Has {
-		w.Legacy(&c.Elytra.Val)
+		w.String(string(c.Elytra.Val))
 	}
 	w.Bool(bool(c.Model.Has))
 	if c.Model.Has {
-		w.Legacy(&c.Model.Val)
+		w.Bool(bool(c.Model.Val))
 	}
 }
 
@@ -234,19 +231,19 @@ func (c ResolvableProfile) Len() int {
 	}
 	n++
 	if c.Body.Has {
-		n += wire.LegacyLen(&c.Body.Val)
+		n += wire.StringLen(string(c.Body.Val))
 	}
 	n++
 	if c.Cape.Has {
-		n += wire.LegacyLen(&c.Cape.Val)
+		n += wire.StringLen(string(c.Cape.Val))
 	}
 	n++
 	if c.Elytra.Has {
-		n += wire.LegacyLen(&c.Elytra.Val)
+		n += wire.StringLen(string(c.Elytra.Val))
 	}
 	n++
 	if c.Model.Has {
-		n += wire.LegacyLen(&c.Model.Val)
+		n += 1
 	}
 	return n
 }
@@ -262,28 +259,16 @@ func (*ResolvableProfile) Skip(r *wire.Reader) {
 		(*GameProfile)(nil).Skip(r)
 	}
 	if r.Bool() {
-		{
-			var t packet.String
-			r.Legacy(&t)
-		}
+		r.SkipString()
 	}
 	if r.Bool() {
-		{
-			var t packet.String
-			r.Legacy(&t)
-		}
+		r.SkipString()
 	}
 	if r.Bool() {
-		{
-			var t packet.String
-			r.Legacy(&t)
-		}
+		r.SkipString()
 	}
 	if r.Bool() {
-		{
-			var t packet.Boolean
-			r.Legacy(&t)
-		}
+		r.Skip(1)
 	}
 }
 
