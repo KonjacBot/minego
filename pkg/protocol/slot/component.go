@@ -1,6 +1,8 @@
 package slot
 
 import (
+	"fmt"
+
 	pk "github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
 )
 
@@ -15,6 +17,7 @@ type componentCreator func() Component
 var components = make(map[int]componentCreator)
 var componentIDs = make(map[string]int)
 
+// ComponentFromID 回傳協定編號 id 的元件;沒有登記的編號回 nil(呼叫端要當解碼錯誤)。
 func ComponentFromID(id int) Component {
 	if components[id] == nil {
 		return nil
@@ -28,13 +31,16 @@ func ComponentID(identifier string) (int, bool) {
 	return id, ok
 }
 
-func RegisterComponent(c componentCreator) {
-	component := c()
-	identifier := component.ID()
+// RegisterComponent 登記協定編號 id 的元件。編號來自 component 套件的編號表,不是登記順序;
+// 編號或名稱重複就 panic,因為那表示表錯了,不是執行時的狀況。
+func RegisterComponent(id int, c componentCreator) {
+	identifier := c().ID()
 	if _, exists := componentIDs[identifier]; exists {
 		panic("duplicate data component registration: " + identifier)
 	}
-	id := len(components)
+	if _, exists := components[id]; exists {
+		panic(fmt.Sprintf("duplicate data component id %d (%s)", id, identifier))
+	}
 	components[id] = c
 	componentIDs[identifier] = id
 }

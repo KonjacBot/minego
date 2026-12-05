@@ -47,6 +47,10 @@ type ClientOptions struct {
 	// callers that confirm teleports themselves and need control over what is sent
 	// right after a server correction.
 	NoTeleport bool
+	// StrictDecode treats a play packet whose decoder left bytes unread like a
+	// decode error: the packet is dropped and a client.PacketDecodeError is
+	// emitted. Off by default, where it is only logged. Tests turn it on.
+	StrictDecode bool
 }
 
 type ResourcePackPolicy string

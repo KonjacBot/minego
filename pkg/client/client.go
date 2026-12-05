@@ -47,6 +47,7 @@ type Client struct {
 	cookies            map[string][]int8
 	registryMu         sync.RWMutex
 	registryEntries    map[string]map[int32]string
+	strictDecode       bool
 
 	inventory *inventory.Manager
 	world     *world.World
@@ -424,6 +425,9 @@ func (b *Client) handlePackets(ctx context.Context) error {
 	// packets copy what they keep, so nothing refers to p.Data after dispatch.
 	var p pk.Packet
 	var reader bytes.Reader
+	// reported 記住已經記過 log、存過檔的封包種類,同一種壞封包只記一次,
+	// 免得伺服器每個 tick 都送就把 log 與暫存目錄塞滿(事件仍然每次都發)。
+	reported := make(map[packetid.ClientboundPacketID]bool)
 	for {
 		select {
 		case <-ctx.Done():
@@ -467,7 +471,21 @@ func (b *Client) handlePackets(ctx context.Context) error {
 		pkt := creator()
 		reader.Reset(p.Data)
 		if err := decodePacket(pkt, &reader); err != nil {
-			return b.decodeError(pktID, p.Data, len(p.Data)-reader.Len(), err)
+			// 封包長度是外層定好的,這一個壞了不影響下一個:丟掉它、留紀錄,連線繼續。
+			b.dropPacket(ctx, pktID, p.Data, len(p.Data)-reader.Len(), err, reported)
+			continue
+		}
+		if left := reader.Len(); left > 0 {
+			// 解碼完沒讀完:通常是欄位少讀了,後面的內容被默默丟掉。
+			err := &TrailingBytesError{Packet: pktID, Left: left, Total: len(p.Data)}
+			if b.strictDecode {
+				b.dropPacket(ctx, pktID, p.Data, len(p.Data)-left, err, reported)
+				continue
+			}
+			if !reported[pktID] {
+				reported[pktID] = true
+				slog.Warn("clientbound packet not fully read", "packet", pktID, "left", left, "dataLen", len(p.Data))
+			}
 		}
 		b.bus.DispatchPacket(ctx, pkt)
 	}
@@ -505,20 +523,23 @@ func decodePacket(pkt client.ClientboundPacket, r *bytes.Reader) (err error) {
 	return err
 }
 
-// decodeError dumps the packet that failed to decode to a temp file for
-// debugging and returns the error that ends the connection.
-func (b *Client) decodeError(pktID packetid.ClientboundPacketID, data []byte, at int, err error) error {
-	temp, dumpErr := os.CreateTemp("", "packet")
-	filename := ""
-	if dumpErr == nil {
-		filename = temp.Name()
-		_, dumpErr = temp.Write(data)
-		if closeErr := temp.Close(); dumpErr == nil {
-			dumpErr = closeErr
+// dropPacket 丟掉解不開的封包,留下封包名稱的紀錄並發出 PacketDecodeError;連線不斷。
+// 每種封包第一次壞時把原始位元組存到暫存檔方便重現,之後只發事件。
+func (b *Client) dropPacket(ctx context.Context, pktID packetid.ClientboundPacketID, data []byte, at int, err error, reported map[packetid.ClientboundPacketID]bool) {
+	ev := PacketDecodeError{Packet: pktID, Err: err, At: at, Len: len(data)}
+	if !reported[pktID] {
+		reported[pktID] = true
+		temp, dumpErr := os.CreateTemp("", "packet")
+		if dumpErr == nil {
+			ev.Dump = temp.Name()
+			_, dumpErr = temp.Write(data)
+			if closeErr := temp.Close(); dumpErr == nil {
+				dumpErr = closeErr
+			}
 		}
+		slog.Error("drop undecodable clientbound packet", "packet", pktID, "id", int32(pktID), "dataLen", len(data), "at", at, "err", err, "dump", ev.Dump, "dumpErr", dumpErr)
 	}
-	slog.Error("decode clientbound packet", "packet", pktID, "dataLen", len(data), "err", err, "filename", filename, "dumpErr", dumpErr)
-	return fmt.Errorf("decode clientbound packet %d at byte %d/%d: %w TEMPPACKET: %s", pktID, at, len(data), err, filename)
+	b.bus.Emit(ctx, ev)
 }
 
 // NewClient returns a client that is not connected yet. The returned
@@ -541,6 +562,7 @@ func NewClient(options *bot.ClientOptions) *Client {
 		if options.ResourcePackPolicy != "" {
 			c.resourcePackPolicy = options.ResourcePackPolicy
 		}
+		c.strictDecode = options.StrictDecode
 	}
 	if c.authProvider == nil {
 		c.authProvider = &auth.OfflineAuth{Username: "Steve"}

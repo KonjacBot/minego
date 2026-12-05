@@ -1,341 +1,138 @@
 package component
 
 import (
+	"fmt"
+
 	"github.com/KonjacBot/minego/v2/pkg/protocol/slot"
 )
 
+// componentTable 是資料元件的網路編號表(minecraft:data_component_type 註冊表,協定 26.2 / 776)。
+// 編號由這張表決定,不看註冊的先後;伺服器換版插入新元件時,照新版的註冊表順序改編號,
+// 還不支援的元件留空號(不用列),遇到時只有含它的那個封包被丟掉。
+// components_test.go 會檢查編號不重複、名稱和元件自己的 ID() 一致。
+var componentTable = []struct {
+	id   int
+	name string
+	new  func() slot.Component
+}{
+	{0, "minecraft:custom_data", func() slot.Component { return &CustomData{} }},
+	{1, "minecraft:max_stack_size", func() slot.Component { return &MaxStackSize{} }},
+	{2, "minecraft:max_damage", func() slot.Component { return &MaxDamage{} }},
+	{3, "minecraft:damage", func() slot.Component { return &Damage{} }},
+	{4, "minecraft:unbreakable", func() slot.Component { return &Unbreakable{} }},
+	{5, "minecraft:use_effects", func() slot.Component { return &UseEffects{} }},
+	{6, "minecraft:custom_name", func() slot.Component { return &CustomName{} }},
+	{7, "minecraft:minimum_attack_charge", func() slot.Component { return &MinimumAttackCharge{} }},
+	{8, "minecraft:damage_type", func() slot.Component { return &DamageType{} }},
+	{9, "minecraft:item_name", func() slot.Component { return &ItemName{} }},
+	{10, "minecraft:item_model", func() slot.Component { return &ItemModel{} }},
+	{11, "minecraft:lore", func() slot.Component { return &Lore{} }},
+	{12, "minecraft:rarity", func() slot.Component { return &Rarity{} }},
+	{13, "minecraft:enchantments", func() slot.Component { return &Enchantments{} }},
+	{14, "minecraft:can_place_on", func() slot.Component { return &CanPlaceOn{} }},
+	{15, "minecraft:can_break", func() slot.Component { return &CanBreak{} }},
+	{16, "minecraft:attribute_modifiers", func() slot.Component { return &AttributeModifiers{} }},
+	{17, "minecraft:custom_model_data", func() slot.Component { return &CustomModelData{} }},
+	{18, "minecraft:tooltip_display", func() slot.Component { return &TooltipDisplay{} }},
+	{19, "minecraft:repair_cost", func() slot.Component { return &RepairCost{} }},
+	{20, "minecraft:creative_slot_lock", func() slot.Component { return &CreativeSlotLock{} }},
+	{21, "minecraft:enchantment_glint_override", func() slot.Component { return &EnchantmentGlintOverride{} }},
+	{22, "minecraft:intangible_projectile", func() slot.Component { return &IntangibleProjectile{} }},
+	{23, "minecraft:food", func() slot.Component { return &Food{} }},
+	{24, "minecraft:consumable", func() slot.Component { return &Consumable{} }},
+	{25, "minecraft:use_remainder", func() slot.Component { return &UseRemainder{} }},
+	{26, "minecraft:use_cooldown", func() slot.Component { return &UseCooldown{} }},
+	{27, "minecraft:damage_resistant", func() slot.Component { return &DamageResistant{} }},
+	{28, "minecraft:tool", func() slot.Component { return &Tool{} }},
+	{29, "minecraft:weapon", func() slot.Component { return &Weapon{} }},
+	{30, "minecraft:attack_range", func() slot.Component { return &AttackRange{} }},
+	{31, "minecraft:enchantable", func() slot.Component { return &Enchantable{} }},
+	{32, "minecraft:equippable", func() slot.Component { return &Equippable{} }},
+	{33, "minecraft:repairable", func() slot.Component { return &Repairable{} }},
+	{34, "minecraft:glider", func() slot.Component { return &Glider{} }},
+	{35, "minecraft:tooltip_style", func() slot.Component { return &TooltipStyle{} }},
+	{36, "minecraft:death_protection", func() slot.Component { return &DeathProtection{} }},
+	{37, "minecraft:blocks_attacks", func() slot.Component { return &BlocksAttacks{} }},
+	{38, "minecraft:piercing_weapon", func() slot.Component { return &PiercingWeapon{} }},
+	{39, "minecraft:kinetic_weapon", func() slot.Component { return &KineticWeapon{} }},
+	{40, "minecraft:swing_animation", func() slot.Component { return &SwingAnimation{} }},
+	{41, "minecraft:additional_trade_cost", func() slot.Component { return &AdditionalTradeCost{} }},
+	{42, "minecraft:stored_enchantments", func() slot.Component { return &StoredEnchantments{} }},
+	{43, "minecraft:dye", func() slot.Component { return &Dye{} }},
+	{44, "minecraft:dyed_color", func() slot.Component { return &DyedColor{} }},
+	{45, "minecraft:map_color", func() slot.Component { return &MapColor{} }},
+	{46, "minecraft:map_id", func() slot.Component { return &MapID{} }},
+	{47, "minecraft:map_decorations", func() slot.Component { return &MapDecorations{} }},
+	{48, "minecraft:map_post_processing", func() slot.Component { return &MapPostProcessing{} }},
+	{49, "minecraft:charged_projectiles", func() slot.Component { return &ChargedProjectiles{} }},
+	{50, "minecraft:bundle_contents", func() slot.Component { return &BundleContents{} }},
+	{51, "minecraft:potion_contents", func() slot.Component { return &PotionContents{} }},
+	{52, "minecraft:potion_duration_scale", func() slot.Component { return &PotionDurationScale{} }},
+	{53, "minecraft:suspicious_stew_effects", func() slot.Component { return &SuspiciousStewEffects{} }},
+	{54, "minecraft:writable_book_content", func() slot.Component { return &WritableBookContent{} }},
+	{55, "minecraft:written_book_content", func() slot.Component { return &WrittenBookContent{} }},
+	{56, "minecraft:trim", func() slot.Component { return &Trim{} }},
+	{57, "minecraft:debug_stick_state", func() slot.Component { return &DebugStickState{} }},
+	{58, "minecraft:entity_data", func() slot.Component { return &EntityData{} }},
+	{59, "minecraft:bucket_entity_data", func() slot.Component { return &BucketEntityData{} }},
+	{60, "minecraft:block_entity_data", func() slot.Component { return &BlockEntityData{} }},
+	{61, "minecraft:instrument", func() slot.Component { return &Instrument{} }},
+	{62, "minecraft:provides_trim_material", func() slot.Component { return &ProvidesTrimMaterial{} }},
+	{63, "minecraft:ominous_bottle_amplifier", func() slot.Component { return &OminousBottleAmplifier{} }},
+	{64, "minecraft:jukebox_playable", func() slot.Component { return &JukeboxPlayable{} }},
+	{65, "minecraft:provides_banner_patterns", func() slot.Component { return &ProvidesBannerPatterns{} }},
+	{66, "minecraft:recipes", func() slot.Component { return &Recipes{} }},
+	{67, "minecraft:lodestone_tracker", func() slot.Component { return &LodestoneTracker{} }},
+	{68, "minecraft:firework_explosion", func() slot.Component { return &FireworkExplosion{} }},
+	{69, "minecraft:fireworks", func() slot.Component { return &Fireworks{} }},
+	{70, "minecraft:profile", func() slot.Component { return &Profile{} }},
+	{71, "minecraft:note_block_sound", func() slot.Component { return &NoteBlockSound{} }},
+	{72, "minecraft:banner_patterns", func() slot.Component { return &BannerPatterns{} }},
+	{73, "minecraft:base_color", func() slot.Component { return &BaseColor{} }},
+	{74, "minecraft:pot_decorations", func() slot.Component { return &PotDecorations{} }},
+	{75, "minecraft:container", func() slot.Component { return &Container{} }},
+	{76, "minecraft:block_state", func() slot.Component { return &BlockState{} }},
+	{77, "minecraft:bees", func() slot.Component { return &Bees{} }},
+	{78, "minecraft:sulfur_cube_content", func() slot.Component { return &SulfurCubeContent{} }},
+	{79, "minecraft:lock", func() slot.Component { return &Lock{} }},
+	{80, "minecraft:container_loot", func() slot.Component { return &ContainerLoot{} }},
+	{81, "minecraft:break_sound", func() slot.Component { return &BreakSound{} }},
+	{82, "minecraft:villager/variant", func() slot.Component { return &VillagerVariant{} }},
+	{83, "minecraft:wolf/variant", func() slot.Component { return &WolfVariant{} }},
+	{84, "minecraft:wolf/sound_variant", func() slot.Component { return &WolfSoundVariant{} }},
+	{85, "minecraft:wolf/collar", func() slot.Component { return &WolfCollar{} }},
+	{86, "minecraft:fox/variant", func() slot.Component { return &FoxVariant{} }},
+	{87, "minecraft:salmon/size", func() slot.Component { return &SalmonSize{} }},
+	{88, "minecraft:parrot/variant", func() slot.Component { return &ParrotVariant{} }},
+	{89, "minecraft:tropical_fish/pattern", func() slot.Component { return &TropicalFishPattern{} }},
+	{90, "minecraft:tropical_fish/base_color", func() slot.Component { return &TropicalFishBaseColor{} }},
+	{91, "minecraft:tropical_fish/pattern_color", func() slot.Component { return &TropicalFishPatternColor{} }},
+	{92, "minecraft:mooshroom/variant", func() slot.Component { return &MooshroomVariant{} }},
+	{93, "minecraft:rabbit/variant", func() slot.Component { return &RabbitVariant{} }},
+	{94, "minecraft:pig/variant", func() slot.Component { return &PigVariant{} }},
+	{95, "minecraft:pig/sound_variant", func() slot.Component { return &PigSoundVariant{} }},
+	{96, "minecraft:cow/variant", func() slot.Component { return &CowVariant{} }},
+	{97, "minecraft:cow/sound_variant", func() slot.Component { return &CowSoundVariant{} }},
+	{98, "minecraft:chicken/variant", func() slot.Component { return &ChickenVariant{} }},
+	{99, "minecraft:chicken/sound_variant", func() slot.Component { return &ChickenSoundVariant{} }},
+	{100, "minecraft:zombie_nautilus/variant", func() slot.Component { return &ZombieNautilusVariant{} }},
+	{101, "minecraft:frog/variant", func() slot.Component { return &FrogVariant{} }},
+	{102, "minecraft:horse/variant", func() slot.Component { return &HorseVariant{} }},
+	{103, "minecraft:painting/variant", func() slot.Component { return &PaintingVariant{} }},
+	{104, "minecraft:llama/variant", func() slot.Component { return &LlamaVariant{} }},
+	{105, "minecraft:axolotl/variant", func() slot.Component { return &AxolotlVariant{} }},
+	{106, "minecraft:cat/variant", func() slot.Component { return &CatVariant{} }},
+	{107, "minecraft:cat/sound_variant", func() slot.Component { return &CatSoundVariant{} }},
+	{108, "minecraft:cat/collar", func() slot.Component { return &CatCollar{} }},
+	{109, "minecraft:sheep/color", func() slot.Component { return &SheepColor{} }},
+	{110, "minecraft:shulker/color", func() slot.Component { return &ShulkerColor{} }},
+}
+
 func init() {
-	slot.RegisterComponent(func() slot.Component {
-		return &CustomData{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &MaxStackSize{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &MaxDamage{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &Damage{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &Unbreakable{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &UseEffects{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &CustomName{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &MinimumAttackCharge{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &DamageType{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &ItemName{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &ItemModel{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &Lore{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &Rarity{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &Enchantments{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &CanPlaceOn{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &CanBreak{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &AttributeModifiers{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &CustomModelData{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &TooltipDisplay{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &RepairCost{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &CreativeSlotLock{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &EnchantmentGlintOverride{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &IntangibleProjectile{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &Food{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &Consumable{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &UseRemainder{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &UseCooldown{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &DamageResistant{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &Tool{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &Weapon{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &AttackRange{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &Enchantable{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &Equippable{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &Repairable{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &Glider{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &TooltipStyle{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &DeathProtection{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &BlocksAttacks{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &PiercingWeapon{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &KineticWeapon{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &SwingAnimation{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &AdditionalTradeCost{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &StoredEnchantments{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &Dye{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &DyedColor{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &MapColor{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &MapID{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &MapDecorations{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &MapPostProcessing{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &ChargedProjectiles{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &BundleContents{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &PotionContents{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &PotionDurationScale{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &SuspiciousStewEffects{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &WritableBookContent{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &WrittenBookContent{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &Trim{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &DebugStickState{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &EntityData{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &BucketEntityData{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &BlockEntityData{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &Instrument{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &ProvidesTrimMaterial{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &OminousBottleAmplifier{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &JukeboxPlayable{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &ProvidesBannerPatterns{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &Recipes{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &LodestoneTracker{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &FireworkExplosion{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &Fireworks{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &Profile{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &NoteBlockSound{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &BannerPatterns{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &BaseColor{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &PotDecorations{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &Container{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &BlockState{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &Bees{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &SulfurCubeContent{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &Lock{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &ContainerLoot{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &BreakSound{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &VillagerVariant{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &WolfVariant{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &WolfSoundVariant{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &WolfCollar{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &FoxVariant{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &SalmonSize{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &ParrotVariant{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &TropicalFishPattern{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &TropicalFishBaseColor{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &TropicalFishPatternColor{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &MooshroomVariant{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &RabbitVariant{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &PigVariant{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &PigSoundVariant{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &CowVariant{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &CowSoundVariant{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &ChickenVariant{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &ChickenSoundVariant{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &ZombieNautilusVariant{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &FrogVariant{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &HorseVariant{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &PaintingVariant{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &LlamaVariant{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &AxolotlVariant{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &CatVariant{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &CatSoundVariant{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &CatCollar{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &SheepColor{}
-	})
-	slot.RegisterComponent(func() slot.Component {
-		return &ShulkerColor{}
-	})
+	for _, e := range componentTable {
+		if got := e.new().ID(); got != e.name {
+			panic(fmt.Sprintf("data component %d: table says %q, component says %q", e.id, e.name, got))
+		}
+		slot.RegisterComponent(e.id, e.new)
+	}
 }

@@ -7,11 +7,12 @@ import (
 	"io"
 	"net"
 	"os"
-	"strings"
 	"testing"
 	"time"
 
 	"go.uber.org/goleak"
+
+	"github.com/KonjacBot/minego/v2/pkg/bot"
 
 	mcnet "github.com/KonjacBot/minego/v2/pkg/mc/net"
 	pk "github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
@@ -110,6 +111,8 @@ func TestReconnectDoesNotLeak(t *testing.T) {
 
 	stream, _ := replayStream(t, 5)
 	c := NewClient(nil)
+	c.strictDecode = true
+	c.On(func(_ context.Context, e PacketDecodeError) { t.Errorf("packet %v: %v", e.Packet, e.Err) })
 	baseline := c.Bus().Subscribers()
 
 	for range 100 {
@@ -138,7 +141,7 @@ func TestReconnectDoesNotLeak(t *testing.T) {
 
 // TestUnsubscribedPacketsAreNotDecoded sends a packet whose payload is not a
 // valid SoundEffect. Nobody subscribes to SoundEffect, so it must be skipped,
-// not decoded and turned into a connection error.
+// not decoded.
 func TestUnsubscribedPacketsAreNotDecoded(t *testing.T) {
 	var buf bytes.Buffer
 	garbage := pk.Packet{ID: int32((&client.SoundEffect{}).PacketID()), Data: []byte{0xff, 0xff, 0xff, 0xff, 0xff, 0xff}}
@@ -146,19 +149,83 @@ func TestUnsubscribedPacketsAreNotDecoded(t *testing.T) {
 		t.Fatal(err)
 	}
 	c := NewClient(nil)
+	c.On(func(ctx context.Context, e PacketDecodeError) { t.Errorf("unexpected decode error: %v", e.Err) })
 	playOnce(t, c, buf.Bytes())
+}
 
-	c.On(func(context.Context, *client.SoundEffect) {})
-	conn := mcnet.WrapConn(&replayConn{r: bytes.NewReader(buf.Bytes())})
-	conn.SetThreshold(replayThreshold)
-	c.conn = conn
-	c.setConnectionState(packet.StatePlay)
-	err := c.HandleGame(context.Background())
-	if err == nil || errors.Is(err, io.EOF) {
-		t.Fatalf("with a subscriber, HandleGame = %v, want a decode error", err)
+func packBytes(tb testing.TB, id int32, data []byte) []byte {
+	tb.Helper()
+	var buf bytes.Buffer
+	p := pk.Packet{ID: id, Data: data}
+	if err := p.Pack(&buf, replayThreshold); err != nil {
+		tb.Fatal(err)
 	}
-	// The failed packet is dumped to a temp file for debugging; remove it.
-	if _, dump, ok := strings.Cut(err.Error(), "TEMPPACKET: "); ok && dump != "" {
-		_ = os.Remove(dump)
+	return buf.Bytes()
+}
+
+// TestUndecodablePacketIsDroppedNotFatal: a packet that cannot be decoded is
+// dropped with its name in the event, and the packets after it still arrive.
+func TestUndecodablePacketIsDroppedNotFatal(t *testing.T) {
+	soundID := int32((&client.SoundEffect{}).PacketID())
+	var stream []byte
+	stream = append(stream, packBytes(t, soundID, []byte{0xff, 0xff, 0xff, 0xff, 0xff, 0xff})...)
+	good := pk.Marshal((&client.SetTime{GameTime: 7}).PacketID(), &client.SetTime{GameTime: 7})
+	stream = append(stream, packBytes(t, good.ID, good.Data)...)
+
+	c := NewClient(nil)
+	var drops []PacketDecodeError
+	var times int
+	c.On(func(context.Context, *client.SoundEffect) {})
+	c.On(func(context.Context, *client.SetTime) { times++ })
+	c.On(func(ctx context.Context, e PacketDecodeError) { drops = append(drops, e) })
+	playOnce(t, c, stream)
+
+	if len(drops) != 1 {
+		t.Fatalf("got %d decode errors, want 1", len(drops))
+	}
+	if drops[0].Packet != (&client.SoundEffect{}).PacketID() || drops[0].Err == nil {
+		t.Errorf("decode error = %+v, want the SoundEffect packet with an error", drops[0])
+	}
+	if drops[0].Dump != "" {
+		_ = os.Remove(drops[0].Dump)
+	}
+	if times != 1 {
+		t.Errorf("SetTime after the bad packet delivered %d times, want 1", times)
+	}
+}
+
+// TestTrailingBytes: a decoder that does not read the whole packet is logged
+// and the packet delivered; with StrictDecode it is dropped like a decode error.
+func TestTrailingBytes(t *testing.T) {
+	tests := []struct {
+		name        string
+		strict      bool
+		wantDropped bool
+	}{
+		{"lenient delivers", false, false},
+		{"strict drops", true, true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			raw := pk.Marshal((&client.SetTime{}).PacketID(), &client.SetTime{GameTime: 7})
+			stream := packBytes(t, raw.ID, append(raw.Data, 0x01, 0x02))
+
+			c := NewClient(&bot.ClientOptions{StrictDecode: tt.strict})
+			var got *TrailingBytesError
+			delivered := 0
+			c.On(func(context.Context, *client.SetTime) { delivered++ })
+			c.On(func(ctx context.Context, e PacketDecodeError) { _ = errors.As(e.Err, &got) })
+			playOnce(t, c, stream)
+
+			if tt.wantDropped {
+				if got == nil || got.Left != 2 || delivered != 0 {
+					t.Errorf("trailing = %v, delivered = %d; want 2 bytes left and no delivery", got, delivered)
+				}
+				return
+			}
+			if got != nil || delivered != 1 {
+				t.Errorf("trailing = %v, delivered = %d; want delivery without an error event", got, delivered)
+			}
+		})
 	}
 }

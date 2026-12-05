@@ -27,6 +27,17 @@
   `tools/migrate-konjac.sh` rewrites them. `pkg/mc/save` and the level/save
   conversions (`ChunkFromSave`, `ChunkToSave`) are not carried over.
 
+- Data component IDs come from an explicit table (`component.componentTable`),
+  not from `init()` registration order. `slot.RegisterComponent` now takes the
+  ID.
+- A play packet that cannot be decoded (including an unknown data component)
+  is dropped and logged by name instead of closing the connection. The new
+  `client.PacketDecodeError` event reports it.
+- A decoder that leaves bytes unread is logged by packet name once per packet
+  type. `bot.ClientOptions.StrictDecode` drops such a packet like a decode
+  error; tests use it. `packet.DecodeExact` is the same check for tests, and a
+  new test round-trips every registered clientbound packet through it.
+
 ### Fixed
 
 - `server.CustomPayload.ReadFrom` kept the whole 32767-byte read buffer as
