@@ -35,9 +35,8 @@ fi
 
 echo "已改寫 $(echo "$files" | wc -l | tr -d ' ') 個檔案"
 
-# minego 只收了這些;其餘(save、data/registryid、data/sound、net/queue、
-# 其他語言、yggdrasil 根套件的登入函式)不在,用到的要自己處理
-supported='^(nbt|chat|chat/sign|level|level/block|level/biome|level/item|data/entity|data/packetid|data/lang/en-us|data/lang/zh-tw|net|net/CFB8|net/packet|yggdrasil/user)$'
+# minego 只收了這些;其餘(net/queue、其他語言、yggdrasil 根套件的登入函式)不在,用到的要自己處理
+supported='^(nbt|chat|chat/sign|level|level/block|level/biome|level/item|data/entity|data/packetid|data/lang/en-us|data/lang/zh-tw|data/inventory|data/registryid|data/sound|save|save/region|net|net/CFB8|net/packet|yggdrasil/user)$'
 missing=$(echo "$files" | xargs grep -h "\"$new/" \
   | sed -E "s#.*\"$new/([^\"]*)\".*#\1#" | sort -u | grep -Ev "$supported" || true)
 if [ -n "$missing" ]; then

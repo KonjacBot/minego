@@ -8,4 +8,4 @@ data/lang(只有 en-us 與 zh-tw)、net(含 CFB8、packet)、yggdrasil/user、in
 
 與原版不同的地方:
 - level/chunk.go 拿掉 save 套件的轉換(ChunkFromSave、ChunkToSave),minego 不讀寫存檔。
-- 不收各套件的 generator 子目錄、save、net/queue、data/sound、data/registryid、其餘語言檔。
+- 不收各套件的 generator 子目錄、net/queue、其餘語言檔。data/inventory、data/registryid、data/sound、save 與 save/region 是桌面端(konjac-bot)要的,原樣收進來(save 的測試與 testdata 沒帶)。
