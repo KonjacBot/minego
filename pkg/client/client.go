@@ -1,7 +1,6 @@
 package client
 
 import (
-	"bytes"
 	"context"
 	"errors"
 	"fmt"
@@ -17,6 +16,7 @@ import (
 	"github.com/KonjacBot/minego/v2/pkg/mc/data/packetid"
 	mcnet "github.com/KonjacBot/minego/v2/pkg/mc/net"
 	pk "github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
+	"github.com/KonjacBot/minego/v2/pkg/mc/wire"
 	"github.com/KonjacBot/minego/v2/pkg/protocol"
 	"github.com/KonjacBot/minego/v2/pkg/protocol/packet"
 
@@ -424,7 +424,7 @@ func (b *Client) handlePackets(ctx context.Context) error {
 	// p is reused for every packet: handlers run synchronously and decoded
 	// packets copy what they keep, so nothing refers to p.Data after dispatch.
 	var p pk.Packet
-	var reader bytes.Reader
+	var reader wire.Reader
 	// reported 記住已經記過 log、存過檔的封包種類,同一種壞封包只記一次,
 	// 免得伺服器每個 tick 都送就把 log 與暫存目錄塞滿(事件仍然每次都發)。
 	reported := make(map[packetid.ClientboundPacketID]bool)
@@ -472,7 +472,7 @@ func (b *Client) handlePackets(ctx context.Context) error {
 		reader.Reset(p.Data)
 		if err := decodePacket(pkt, &reader); err != nil {
 			// 封包長度是外層定好的,這一個壞了不影響下一個:丟掉它、留紀錄,連線繼續。
-			b.dropPacket(ctx, pktID, p.Data, len(p.Data)-reader.Len(), err, reported)
+			b.dropPacket(ctx, pktID, p.Data, reader.Offset(), err, reported)
 			continue
 		}
 		if left := reader.Len(); left > 0 {
@@ -513,12 +513,18 @@ func (b *Client) reconfigure(ctx context.Context) error {
 
 // decodePacket decodes one packet, turning a decoder panic into an error so
 // one malformed packet cannot take the whole process down.
-func decodePacket(pkt client.ClientboundPacket, r *bytes.Reader) (err error) {
+func decodePacket(pkt client.ClientboundPacket, r *wire.Reader) (err error) {
 	defer func() {
 		if rec := recover(); rec != nil {
 			err = fmt.Errorf("decoder panicked: %v", rec)
 		}
 	}()
+	if d, ok := pkt.(wire.Decoder); ok {
+		d.Decode(r)
+		return r.Err()
+	}
+	// A hand-written packet that still only has the io codec; a Reader is an
+	// io.Reader, so it runs on the same buffer.
 	_, err = pkt.ReadFrom(r)
 	return err
 }

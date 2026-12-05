@@ -7,6 +7,8 @@ import (
 	"io"
 	"net"
 	"sync"
+
+	"github.com/KonjacBot/minego/v2/pkg/mc/wire"
 )
 
 const MaxDataLength = 0x200000
@@ -28,9 +30,7 @@ type PreparedPacket struct {
 // Marshal generate Packet with the ID and Fields
 func Marshal[ID ~int32 | int](id ID, fields ...FieldEncoder) (pk Packet) {
 	var pb Builder
-	for _, v := range fields {
-		pb.WriteField(v)
-	}
+	pb.WriteField(fields...)
 	return pb.Packet(int32(id))
 }
 
@@ -75,10 +75,18 @@ func (p PreparedPacket) WriteTo(w io.Writer) (n int64, err error) {
 
 // Scan decode the packet and fill data into fields
 func (p Packet) Scan(fields ...FieldDecoder) error {
-	r := bytes.NewReader(p.Data)
+	var r wire.Reader
+	r.Reset(p.Data)
 	for i, v := range fields {
-		_, err := v.ReadFrom(r)
-		if err != nil {
+		if d, ok := v.(wire.Decoder); ok {
+			d.Decode(&r)
+			if err := r.Err(); err != nil {
+				return fmt.Errorf("scanning packet field[%d] error: %w", i, err)
+			}
+			continue
+		}
+		// A Reader is an io.Reader, so the types that only have ReadFrom run on it.
+		if _, err := v.ReadFrom(&r); err != nil {
 			return fmt.Errorf("scanning packet field[%d] error: %w", i, err)
 		}
 	}

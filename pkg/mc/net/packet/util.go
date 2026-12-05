@@ -3,6 +3,7 @@ package packet
 import (
 	"errors"
 	"fmt"
+	"github.com/KonjacBot/minego/v2/pkg/mc/wire"
 	"io"
 	"reflect"
 )
@@ -421,6 +422,9 @@ func (r byteReaderWrapper) ReadByte() (byte, error) {
 // a *bytes.Reader over the packet payload, so this is usually known.
 func remainingLen(r io.Reader) (int64, bool) {
 	switch r := r.(type) {
+	case *wire.Reader:
+		// A stream Reader only knows what it has buffered, not what is left.
+		return int64(r.Len()), !r.Streaming()
 	case interface{ Len() int }:
 		return int64(r.Len()), true
 	case *io.LimitedReader:
