@@ -9,3 +9,6 @@ data/lang(只有 en-us 與 zh-tw)、net(含 CFB8、packet)、yggdrasil/user、in
 與原版不同的地方:
 - level/chunk.go 拿掉 save 套件的轉換(ChunkFromSave、ChunkToSave),minego 不讀寫存檔。
 - 不收各套件的 generator 子目錄、net/queue、其餘語言檔。data/inventory、data/registryid、data/sound、save 與 save/region 是桌面端(konjac-bot)要的,原樣收進來(save 的測試與 testdata 沒帶)。
+- nbt 加了不用反射的路徑:Reader(串流讀取,Fields/Elems 迭代器,沒讀的值自動略過)、Writer(附加式編碼)、
+  Decodable/Encodable(手寫編解碼,Unmarshal、Decoder 與 RawMessage.Unmarshal 看到就直接呼叫)、RawMessage.Get(沿路徑取欄位)。
+  RawMessage 與 chat.Message 從封包讀取時走這條,舊的反射 API 行為不變。

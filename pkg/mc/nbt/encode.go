@@ -16,6 +16,13 @@ import (
 // Notices that repeatedly init buffers is low efficiency.
 // Using Encoder and Reset the buffer in each time is recommended in that cases.
 func Marshal(v any) ([]byte, error) {
+	if ev, ok := v.(Encodable); ok {
+		w := NewWriter(nil, false)
+		if err := ev.EncodeNBT(w, ""); err != nil {
+			return nil, err
+		}
+		return w.Bytes(), w.Err()
+	}
 	var buf bytes.Buffer
 	err := NewEncoder(&buf).Encode(v, "")
 	return buf.Bytes(), err
@@ -48,6 +55,17 @@ func (e *Encoder) NetworkFormat(enable bool) {
 // which TagByteArray, TagIntArray and TagLongArray.
 // To force encode them as TagList, add a struct field tag.
 func (e *Encoder) Encode(v any, tagName string) (err error) {
+	if ev, ok := v.(Encodable); ok {
+		w := NewWriter(nil, e.networkFormat)
+		if err := ev.EncodeNBT(w, tagName); err != nil {
+			return err
+		}
+		if err := w.Err(); err != nil {
+			return err
+		}
+		_, err = e.w.Write(w.Bytes())
+		return err
+	}
 	t, val := getTagType(reflect.ValueOf(v))
 	if e.networkFormat {
 		_, err = e.w.Write([]byte{t})

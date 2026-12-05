@@ -16,8 +16,26 @@ import (
 // Unmarshal decode binary NBT data and fill into v
 // This is a shortcut to `NewDecoder(bytes.NewReader(data)).Decode(v)`.
 func Unmarshal(data []byte, v any) error {
+	if dv, ok := v.(Decodable); ok {
+		r, err := NewRootReader(data, false)
+		if err != nil {
+			return err
+		}
+		return decodeRoot(dv, r)
+	}
 	_, err := NewDecoder(bytes.NewReader(data)).Decode(v)
 	return err
+}
+
+func decodeRoot(dv Decodable, r *Reader) error {
+	if err := dv.DecodeNBT(r); err != nil {
+		return fmt.Errorf("nbt: %w", err)
+	}
+	r.skipCur()
+	if r.err != nil {
+		return fmt.Errorf("nbt: %w", r.err)
+	}
+	return nil
 }
 
 // Decode method decodes an NBT value from the reader underline the Decoder into v.
@@ -530,6 +548,9 @@ func indirect(v reflect.Value, decodingNull bool) (Unmarshaler, encoding.TextUnm
 			if u, ok := i.(Unmarshaler); ok {
 				return u, nil, reflect.Value{}, assign
 			}
+			if u, ok := i.(Decodable); ok {
+				return decodableUnmarshaler{u}, nil, reflect.Value{}, assign
+			}
 			if u, ok := i.(encoding.TextUnmarshaler); ok {
 				return nil, u, v, assign
 			}
@@ -689,39 +710,47 @@ func (d *Decoder) readString() (string, error) {
 		if utf8.Valid(buf) {
 			str = string(buf)
 		} else {
-			codeUnits := make([]uint16, 0, len(buf))
-			for index := 0; index < len(buf); {
-				current := buf[index]
-				switch {
-				case current&0x80 == 0:
-					codeUnits = append(codeUnits, uint16(current))
-					index++
-				case current&0xe0 == 0xc0:
-					if index+1 >= len(buf) || buf[index+1]&0xc0 != 0x80 {
-						return "", errors.New("invalid modified UTF-8 string")
-					}
-					value := uint16(current&0x1f)<<6 | uint16(buf[index+1]&0x3f)
-					if value != 0 && value < 0x80 {
-						return "", errors.New("invalid modified UTF-8 string")
-					}
-					codeUnits = append(codeUnits, value)
-					index += 2
-				case current&0xf0 == 0xe0:
-					if index+2 >= len(buf) || buf[index+1]&0xc0 != 0x80 || buf[index+2]&0xc0 != 0x80 {
-						return "", errors.New("invalid modified UTF-8 string")
-					}
-					value := uint16(current&0x0f)<<12 | uint16(buf[index+1]&0x3f)<<6 | uint16(buf[index+2]&0x3f)
-					if value < 0x800 {
-						return "", errors.New("invalid modified UTF-8 string")
-					}
-					codeUnits = append(codeUnits, value)
-					index += 3
-				default:
-					return "", errors.New("invalid modified UTF-8 string")
-				}
+			str, err = decodeModifiedUTF8(buf)
+			if err != nil {
+				return "", err
 			}
-			str = string(utf16.Decode(codeUnits))
 		}
 	}
 	return str, err
+}
+
+// decodeModifiedUTF8 把 Java 的 modified UTF-8(NUL 寫成 C0 80、補充字元寫成代理對)轉成 Go 字串。
+func decodeModifiedUTF8(buf []byte) (string, error) {
+	codeUnits := make([]uint16, 0, len(buf))
+	for index := 0; index < len(buf); {
+		current := buf[index]
+		switch {
+		case current&0x80 == 0:
+			codeUnits = append(codeUnits, uint16(current))
+			index++
+		case current&0xe0 == 0xc0:
+			if index+1 >= len(buf) || buf[index+1]&0xc0 != 0x80 {
+				return "", errors.New("invalid modified UTF-8 string")
+			}
+			value := uint16(current&0x1f)<<6 | uint16(buf[index+1]&0x3f)
+			if value != 0 && value < 0x80 {
+				return "", errors.New("invalid modified UTF-8 string")
+			}
+			codeUnits = append(codeUnits, value)
+			index += 2
+		case current&0xf0 == 0xe0:
+			if index+2 >= len(buf) || buf[index+1]&0xc0 != 0x80 || buf[index+2]&0xc0 != 0x80 {
+				return "", errors.New("invalid modified UTF-8 string")
+			}
+			value := uint16(current&0x0f)<<12 | uint16(buf[index+1]&0x3f)<<6 | uint16(buf[index+2]&0x3f)
+			if value < 0x800 {
+				return "", errors.New("invalid modified UTF-8 string")
+			}
+			codeUnits = append(codeUnits, value)
+			index += 3
+		default:
+			return "", errors.New("invalid modified UTF-8 string")
+		}
+	}
+	return string(utf16.Decode(codeUnits)), nil
 }

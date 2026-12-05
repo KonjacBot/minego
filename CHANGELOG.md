@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- nbt:新增不用反射的 Reader、Writer、Decodable、Encodable 與 RawMessage.Get;封包讀 RawMessage 由 165 次配置降到 1 次,chat.Message 由 122 次降到 19 次。
+
 ### Added
 
 - `pkg/keeper`: a connection keeper. It is a small long-running process that
