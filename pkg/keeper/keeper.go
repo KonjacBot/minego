@@ -24,9 +24,9 @@ import (
 	"sync"
 	"time"
 
-	mcnet "github.com/KonjacBot/minego/v2/pkg/mc/net"
+	mcnet "github.com/KonjacBot/minego/v3/pkg/mc/net"
 
-	"github.com/KonjacBot/minego/v2/pkg/protocol"
+	"github.com/KonjacBot/minego/v3/pkg/protocol"
 )
 
 // Options configures a Keeper.

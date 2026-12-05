@@ -3,7 +3,7 @@ package block
 import (
 	"math/bits"
 
-	"github.com/KonjacBot/minego/v2/pkg/mc/nbt"
+	"github.com/KonjacBot/minego/v3/pkg/mc/nbt"
 )
 
 // Block 是一個帶屬性值的方塊,寫法同以前:block.OakLog{Axis: block.Y}。

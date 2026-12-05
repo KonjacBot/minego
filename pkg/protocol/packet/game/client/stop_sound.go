@@ -3,7 +3,7 @@ package client
 import (
 	"io"
 
-	"github.com/KonjacBot/minego/v2/pkg/mc/wire"
+	"github.com/KonjacBot/minego/v3/pkg/mc/wire"
 )
 
 // StopSound's fields depend on bits of Flags (1: a source, 2: a sound), which

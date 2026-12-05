@@ -7,8 +7,8 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/KonjacBot/minego/v2/pkg/mc/level/item"
-	pk "github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
+	"github.com/KonjacBot/minego/v3/pkg/mc/level/item"
+	pk "github.com/KonjacBot/minego/v3/pkg/mc/net/packet"
 )
 
 type hashedTestComponent struct {

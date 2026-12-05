@@ -11,8 +11,8 @@ import (
 
 	"github.com/google/uuid"
 
-	pk "github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
-	"github.com/KonjacBot/minego/v2/pkg/mc/wire"
+	pk "github.com/KonjacBot/minego/v3/pkg/mc/net/packet"
+	"github.com/KonjacBot/minego/v3/pkg/mc/wire"
 )
 
 type name string

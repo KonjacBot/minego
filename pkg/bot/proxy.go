@@ -6,7 +6,7 @@ import (
 
 	"golang.org/x/net/proxy"
 
-	mcnet "github.com/KonjacBot/minego/v2/pkg/mc/net"
+	mcnet "github.com/KonjacBot/minego/v3/pkg/mc/net"
 )
 
 // Dialer returns a Minecraft dialer that connects through this SOCKS5 proxy.

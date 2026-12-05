@@ -10,14 +10,14 @@ import (
 	"github.com/go-gl/mathgl/mgl64"
 	"golang.org/x/exp/constraints"
 
-	"github.com/KonjacBot/minego/v2/pkg/mc/data/entity"
-	"github.com/KonjacBot/minego/v2/pkg/mc/level"
-	"github.com/KonjacBot/minego/v2/pkg/mc/level/block"
+	"github.com/KonjacBot/minego/v3/pkg/mc/data/entity"
+	"github.com/KonjacBot/minego/v3/pkg/mc/level"
+	"github.com/KonjacBot/minego/v3/pkg/mc/level/block"
 
-	"github.com/KonjacBot/minego/v2/pkg/bot"
-	"github.com/KonjacBot/minego/v2/pkg/protocol"
-	cp "github.com/KonjacBot/minego/v2/pkg/protocol/packet/game/client"
-	"github.com/KonjacBot/minego/v2/pkg/protocol/slot"
+	"github.com/KonjacBot/minego/v3/pkg/bot"
+	"github.com/KonjacBot/minego/v3/pkg/protocol"
+	cp "github.com/KonjacBot/minego/v3/pkg/protocol/packet/game/client"
+	"github.com/KonjacBot/minego/v3/pkg/protocol/slot"
 )
 
 type World struct {

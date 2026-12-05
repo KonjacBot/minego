@@ -4,7 +4,7 @@ import (
 	"bytes"
 	"fmt"
 
-	"github.com/KonjacBot/minego/v2/pkg/mc/wire"
+	"github.com/KonjacBot/minego/v3/pkg/mc/wire"
 )
 
 // DecodeExact 解碼 data 成 pkt,而且封包必須剛好讀完:沒讀完代表解碼器少讀了欄位,

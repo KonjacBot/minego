@@ -12,8 +12,8 @@ import (
 	"strings"
 	"testing"
 
-	mcnet "github.com/KonjacBot/minego/v2/pkg/mc/net"
-	"github.com/KonjacBot/minego/v2/pkg/protocol/packet/login/client"
+	mcnet "github.com/KonjacBot/minego/v3/pkg/mc/net"
+	"github.com/KonjacBot/minego/v3/pkg/protocol/packet/login/client"
 	"github.com/google/uuid"
 )
 

@@ -3,7 +3,7 @@ package component
 import (
 	"testing"
 
-	"github.com/KonjacBot/minego/v2/pkg/protocol/slot"
+	"github.com/KonjacBot/minego/v3/pkg/protocol/slot"
 )
 
 func TestComponentTable(t *testing.T) {

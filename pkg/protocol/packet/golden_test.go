@@ -13,14 +13,14 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/KonjacBot/minego/v2/pkg/mc/data/packetid"
-	"github.com/KonjacBot/minego/v2/pkg/mc/wire"
-	configclient "github.com/KonjacBot/minego/v2/pkg/protocol/packet/configuration/client"
-	configserver "github.com/KonjacBot/minego/v2/pkg/protocol/packet/configuration/server"
-	gameclient "github.com/KonjacBot/minego/v2/pkg/protocol/packet/game/client"
-	gameserver "github.com/KonjacBot/minego/v2/pkg/protocol/packet/game/server"
-	loginclient "github.com/KonjacBot/minego/v2/pkg/protocol/packet/login/client"
-	loginserver "github.com/KonjacBot/minego/v2/pkg/protocol/packet/login/server"
+	"github.com/KonjacBot/minego/v3/pkg/mc/data/packetid"
+	"github.com/KonjacBot/minego/v3/pkg/mc/wire"
+	configclient "github.com/KonjacBot/minego/v3/pkg/protocol/packet/configuration/client"
+	configserver "github.com/KonjacBot/minego/v3/pkg/protocol/packet/configuration/server"
+	gameclient "github.com/KonjacBot/minego/v3/pkg/protocol/packet/game/client"
+	gameserver "github.com/KonjacBot/minego/v3/pkg/protocol/packet/game/server"
+	loginclient "github.com/KonjacBot/minego/v3/pkg/protocol/packet/login/client"
+	loginserver "github.com/KonjacBot/minego/v3/pkg/protocol/packet/login/server"
 )
 
 // golden.txt holds, for every registered packet, a few randomly filled values

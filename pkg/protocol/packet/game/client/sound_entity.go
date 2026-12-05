@@ -1,9 +1,9 @@
 package client
 
 import (
-	"github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
+	"github.com/KonjacBot/minego/v3/pkg/mc/net/packet"
 
-	"github.com/KonjacBot/minego/v2/pkg/protocol/component"
+	"github.com/KonjacBot/minego/v3/pkg/protocol/component"
 )
 
 //codec:gen

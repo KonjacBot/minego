@@ -4,7 +4,7 @@ import (
 	"io"
 	"math"
 
-	"github.com/KonjacBot/minego/v2/pkg/mc/wire"
+	"github.com/KonjacBot/minego/v3/pkg/mc/wire"
 )
 
 type LpVec3 struct {

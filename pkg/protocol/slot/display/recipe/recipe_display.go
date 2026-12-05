@@ -4,9 +4,9 @@ import (
 	"errors"
 	"io"
 
-	pk "github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
+	pk "github.com/KonjacBot/minego/v3/pkg/mc/net/packet"
 
-	"github.com/KonjacBot/minego/v2/pkg/protocol/slot/display/slot"
+	"github.com/KonjacBot/minego/v3/pkg/protocol/slot/display/slot"
 )
 
 type DisplayType int32

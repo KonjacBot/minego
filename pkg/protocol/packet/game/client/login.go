@@ -1,8 +1,8 @@
 package client
 
 import (
-	"github.com/KonjacBot/minego/v2/pkg/mc/data/packetid"
-	pk "github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
+	"github.com/KonjacBot/minego/v3/pkg/mc/data/packetid"
+	pk "github.com/KonjacBot/minego/v3/pkg/mc/net/packet"
 )
 
 var _ ClientboundPacket = (*Login)(nil)

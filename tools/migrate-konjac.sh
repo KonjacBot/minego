@@ -2,18 +2,18 @@
 # 把 konjac-bot(或任何用 go-mc 的專案)的 import 從
 #   github.com/KonjacBot/go-mc/X
 # 改成
-#   github.com/KonjacBot/minego/v2/pkg/mc/X
+#   github.com/KonjacBot/minego/v3/pkg/mc/X
 #
 # 用法:tools/migrate-konjac.sh [目錄,預設目前目錄]
 # 只改 .go 檔(跳過 .git、vendor、node_modules、target),改完對動過的檔案跑 gofmt -w
 # (import 的字母順序會變),最後列出 minego 沒有收進來的套件,要手動處理。
 # go.mod 不會動:改完請自己把 github.com/KonjacBot/go-mc 的 require/replace 拿掉,
-# 並把 github.com/KonjacBot/minego/v2 升到含 pkg/mc 的版本,再跑 go mod tidy。
+# 並把 github.com/KonjacBot/minego/v3 升到含 pkg/mc 的版本,再跑 go mod tidy。
 set -euo pipefail
 
 root="${1:-.}"
 old='github.com/KonjacBot/go-mc'
-new='github.com/KonjacBot/minego/v2/pkg/mc'
+new='github.com/KonjacBot/minego/v3/pkg/mc'
 
 files=$(grep -rl --include='*.go' \
   --exclude-dir=.git --exclude-dir=vendor --exclude-dir=node_modules --exclude-dir=target \

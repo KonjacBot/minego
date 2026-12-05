@@ -11,15 +11,15 @@ import (
 
 	"github.com/go-gl/mathgl/mgl64"
 
-	"github.com/KonjacBot/minego/v2/pkg/mc/data/packetid"
-	"github.com/KonjacBot/minego/v2/pkg/mc/level/block"
-	pk "github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
+	"github.com/KonjacBot/minego/v3/pkg/mc/data/packetid"
+	"github.com/KonjacBot/minego/v3/pkg/mc/level/block"
+	pk "github.com/KonjacBot/minego/v3/pkg/mc/net/packet"
 
-	"github.com/KonjacBot/minego/v2/pkg/bot"
-	"github.com/KonjacBot/minego/v2/pkg/game/world"
-	"github.com/KonjacBot/minego/v2/pkg/protocol"
-	"github.com/KonjacBot/minego/v2/pkg/protocol/packet/game/client"
-	"github.com/KonjacBot/minego/v2/pkg/protocol/packet/game/server"
+	"github.com/KonjacBot/minego/v3/pkg/bot"
+	"github.com/KonjacBot/minego/v3/pkg/game/world"
+	"github.com/KonjacBot/minego/v3/pkg/protocol"
+	"github.com/KonjacBot/minego/v3/pkg/protocol/packet/game/client"
+	"github.com/KonjacBot/minego/v3/pkg/protocol/packet/game/server"
 )
 
 type Player struct {

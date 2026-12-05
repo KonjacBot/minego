@@ -1,7 +1,7 @@
 package component
 
 import (
-	"github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
+	"github.com/KonjacBot/minego/v3/pkg/mc/net/packet"
 )
 
 // ProvidesBannerPatterns 是旗幟圖案物品能做的圖案:26.2 是 holderSet,

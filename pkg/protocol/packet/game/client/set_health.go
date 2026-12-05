@@ -1,6 +1,6 @@
 package client
 
-import "github.com/KonjacBot/minego/v2/pkg/protocol/metadata"
+import "github.com/KonjacBot/minego/v3/pkg/protocol/metadata"
 
 //codec:gen
 type SetHealth struct {

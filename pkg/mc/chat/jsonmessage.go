@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"io"
 
-	pk "github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
+	pk "github.com/KonjacBot/minego/v3/pkg/mc/net/packet"
 )
 
 // JsonMessage is Message, unless when it is going to be Json instead of NBT

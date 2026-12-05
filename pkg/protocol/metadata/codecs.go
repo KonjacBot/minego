@@ -3,11 +3,11 @@
 package metadata
 
 import (
-	"github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
-	"github.com/KonjacBot/minego/v2/pkg/mc/wire"
-	"github.com/KonjacBot/minego/v2/pkg/mc/yggdrasil/user"
-	"github.com/KonjacBot/minego/v2/pkg/protocol"
-	"github.com/KonjacBot/minego/v2/pkg/protocol/particle"
+	"github.com/KonjacBot/minego/v3/pkg/mc/net/packet"
+	"github.com/KonjacBot/minego/v3/pkg/mc/wire"
+	"github.com/KonjacBot/minego/v3/pkg/mc/yggdrasil/user"
+	"github.com/KonjacBot/minego/v3/pkg/protocol"
+	"github.com/KonjacBot/minego/v3/pkg/protocol/particle"
 	"io"
 )
 

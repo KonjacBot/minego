@@ -1,10 +1,10 @@
 package bot
 
 import (
-	"github.com/KonjacBot/minego/v2/pkg/mc/chat"
-	"github.com/KonjacBot/minego/v2/pkg/mc/level/item"
+	"github.com/KonjacBot/minego/v3/pkg/mc/chat"
+	"github.com/KonjacBot/minego/v3/pkg/mc/level/item"
 
-	"github.com/KonjacBot/minego/v2/pkg/protocol/slot"
+	"github.com/KonjacBot/minego/v3/pkg/protocol/slot"
 )
 
 type Container interface {

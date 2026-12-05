@@ -6,8 +6,8 @@ import (
 	"net"
 	"testing"
 
-	"github.com/KonjacBot/minego/v2/pkg/mc/net/CFB8"
-	pk "github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
+	"github.com/KonjacBot/minego/v3/pkg/mc/net/CFB8"
+	pk "github.com/KonjacBot/minego/v3/pkg/mc/net/packet"
 )
 
 // streamConn is a net.Conn that serves a fixed byte stream and counts Read

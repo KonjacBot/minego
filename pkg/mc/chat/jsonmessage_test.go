@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/KonjacBot/minego/v2/pkg/mc/chat"
-	en_us "github.com/KonjacBot/minego/v2/pkg/mc/data/lang/en-us"
-	pk "github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
+	"github.com/KonjacBot/minego/v3/pkg/mc/chat"
+	en_us "github.com/KonjacBot/minego/v3/pkg/mc/data/lang/en-us"
+	pk "github.com/KonjacBot/minego/v3/pkg/mc/net/packet"
 )
 
 var jsons = []string{

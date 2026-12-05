@@ -10,7 +10,7 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/KonjacBot/minego/v2/pkg/mc/nbt"
+	"github.com/KonjacBot/minego/v3/pkg/mc/nbt"
 )
 
 // A Field is both FieldEncoder and FieldDecoder

@@ -6,11 +6,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/KonjacBot/minego/v2/pkg/bot"
-	"github.com/KonjacBot/minego/v2/pkg/mc/level/item"
-	"github.com/KonjacBot/minego/v2/pkg/protocol"
-	"github.com/KonjacBot/minego/v2/pkg/protocol/packet/game/server"
-	"github.com/KonjacBot/minego/v2/pkg/protocol/slot"
+	"github.com/KonjacBot/minego/v3/pkg/bot"
+	"github.com/KonjacBot/minego/v3/pkg/mc/level/item"
+	"github.com/KonjacBot/minego/v3/pkg/protocol"
+	"github.com/KonjacBot/minego/v3/pkg/protocol/packet/game/server"
+	"github.com/KonjacBot/minego/v3/pkg/protocol/slot"
 )
 
 func Test_parseEmeraldBalance_whenTabListContainsBalance(t *testing.T) {

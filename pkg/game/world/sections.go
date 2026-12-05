@@ -3,7 +3,7 @@ package world
 import (
 	"sync"
 
-	"github.com/KonjacBot/minego/v2/pkg/mc/level"
+	"github.com/KonjacBot/minego/v3/pkg/mc/level"
 )
 
 // Sections that hold a single value (all air above the terrain, all stone

@@ -3,8 +3,8 @@ package client
 import (
 	"fmt"
 
-	"github.com/KonjacBot/minego/v2/pkg/mc/data/packetid"
-	"github.com/KonjacBot/minego/v2/pkg/protocol/packet"
+	"github.com/KonjacBot/minego/v3/pkg/mc/data/packetid"
+	"github.com/KonjacBot/minego/v3/pkg/protocol/packet"
 )
 
 // ConnectionStateChangeEvent is emitted when the connection moves between

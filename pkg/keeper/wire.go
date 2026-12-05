@@ -16,7 +16,7 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/KonjacBot/minego/v2/pkg/bot"
+	"github.com/KonjacBot/minego/v3/pkg/bot"
 )
 
 // Version is the local interface version. A core and a keeper with different

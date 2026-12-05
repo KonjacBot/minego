@@ -3,8 +3,8 @@
 package particle
 
 import (
-	"github.com/KonjacBot/minego/v2/pkg/mc/wire"
-	"github.com/KonjacBot/minego/v2/pkg/protocol/slot"
+	"github.com/KonjacBot/minego/v3/pkg/mc/wire"
+	"github.com/KonjacBot/minego/v3/pkg/protocol/slot"
 	"io"
 )
 

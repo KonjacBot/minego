@@ -12,14 +12,14 @@ import (
 
 	"go.uber.org/goleak"
 
-	"github.com/KonjacBot/minego/v2/pkg/bot"
+	"github.com/KonjacBot/minego/v3/pkg/bot"
 
-	mcnet "github.com/KonjacBot/minego/v2/pkg/mc/net"
-	pk "github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
+	mcnet "github.com/KonjacBot/minego/v3/pkg/mc/net"
+	pk "github.com/KonjacBot/minego/v3/pkg/mc/net/packet"
 
-	"github.com/KonjacBot/minego/v2/pkg/game/player"
-	"github.com/KonjacBot/minego/v2/pkg/protocol/packet"
-	"github.com/KonjacBot/minego/v2/pkg/protocol/packet/game/client"
+	"github.com/KonjacBot/minego/v3/pkg/game/player"
+	"github.com/KonjacBot/minego/v3/pkg/protocol/packet"
+	"github.com/KonjacBot/minego/v3/pkg/protocol/packet/game/client"
 )
 
 const replayThreshold = 256

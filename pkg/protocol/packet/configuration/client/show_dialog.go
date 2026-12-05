@@ -1,9 +1,9 @@
 package client
 
 import (
-	"github.com/KonjacBot/minego/v2/pkg/mc/data/packetid"
+	"github.com/KonjacBot/minego/v3/pkg/mc/data/packetid"
 
-	"github.com/KonjacBot/minego/v2/pkg/protocol/packet/game/client"
+	"github.com/KonjacBot/minego/v3/pkg/protocol/packet/game/client"
 )
 
 type ConfigShowDialog struct {

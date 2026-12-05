@@ -7,9 +7,9 @@ import (
 	"net"
 	"time"
 
-	"github.com/KonjacBot/minego/v2/pkg/auth"
-	"github.com/KonjacBot/minego/v2/pkg/bot"
-	"github.com/KonjacBot/minego/v2/pkg/protocol"
+	"github.com/KonjacBot/minego/v3/pkg/auth"
+	"github.com/KonjacBot/minego/v3/pkg/bot"
+	"github.com/KonjacBot/minego/v3/pkg/protocol"
 )
 
 // Dial asks the keeper for the session in opts and returns the socket ready

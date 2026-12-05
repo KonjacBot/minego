@@ -1,7 +1,7 @@
 package component
 
 import (
-	"github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
+	"github.com/KonjacBot/minego/v3/pkg/mc/net/packet"
 )
 
 // As of 26.2 this component is a plain Holder<TrimMaterial>: a VarInt where 0

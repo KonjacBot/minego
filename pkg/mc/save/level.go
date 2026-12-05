@@ -3,7 +3,7 @@ package save
 import (
 	"io"
 
-	"github.com/KonjacBot/minego/v2/pkg/mc/nbt"
+	"github.com/KonjacBot/minego/v3/pkg/mc/nbt"
 )
 
 type Level struct {

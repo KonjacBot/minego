@@ -8,13 +8,13 @@ import (
 	"math"
 	"slices"
 
-	"github.com/KonjacBot/minego/v2/pkg/mc/data/packetid"
-	pk "github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
-	"github.com/KonjacBot/minego/v2/pkg/mc/wire"
+	"github.com/KonjacBot/minego/v3/pkg/mc/data/packetid"
+	pk "github.com/KonjacBot/minego/v3/pkg/mc/net/packet"
+	"github.com/KonjacBot/minego/v3/pkg/mc/wire"
 
-	"github.com/KonjacBot/minego/v2/pkg/protocol/metadata"
-	"github.com/KonjacBot/minego/v2/pkg/protocol/packet/game/client"
-	"github.com/KonjacBot/minego/v2/pkg/protocol/slot"
+	"github.com/KonjacBot/minego/v3/pkg/protocol/metadata"
+	"github.com/KonjacBot/minego/v3/pkg/protocol/packet/game/client"
+	"github.com/KonjacBot/minego/v3/pkg/protocol/slot"
 )
 
 // world is the loaded part of the current dimension: chunks with the block

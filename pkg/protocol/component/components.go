@@ -3,7 +3,7 @@ package component
 import (
 	"fmt"
 
-	"github.com/KonjacBot/minego/v2/pkg/protocol/slot"
+	"github.com/KonjacBot/minego/v3/pkg/protocol/slot"
 )
 
 // componentTable 是資料元件的網路編號表(minecraft:data_component_type 註冊表,協定 26.2 / 776)。

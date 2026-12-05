@@ -8,12 +8,12 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/KonjacBot/minego/v2/pkg/mc/data/packetid"
-	pk "github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
-	"github.com/KonjacBot/minego/v2/pkg/mc/wire"
+	"github.com/KonjacBot/minego/v3/pkg/mc/data/packetid"
+	pk "github.com/KonjacBot/minego/v3/pkg/mc/net/packet"
+	"github.com/KonjacBot/minego/v3/pkg/mc/wire"
 
-	"github.com/KonjacBot/minego/v2/pkg/protocol/packet/game/client"
-	"github.com/KonjacBot/minego/v2/pkg/protocol/packet/game/server"
+	"github.com/KonjacBot/minego/v3/pkg/protocol/packet/game/client"
+	"github.com/KonjacBot/minego/v3/pkg/protocol/packet/game/server"
 )
 
 // state is what the keeper remembers about the player's world, built from the

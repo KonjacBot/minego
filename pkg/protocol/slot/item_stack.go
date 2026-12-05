@@ -8,8 +8,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/KonjacBot/minego/v2/pkg/mc/level/item"
-	"github.com/KonjacBot/minego/v2/pkg/mc/wire"
+	"github.com/KonjacBot/minego/v3/pkg/mc/level/item"
+	"github.com/KonjacBot/minego/v3/pkg/mc/wire"
 )
 
 type Slot struct {

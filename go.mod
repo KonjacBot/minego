@@ -1,4 +1,4 @@
-module github.com/KonjacBot/minego/v2
+module github.com/KonjacBot/minego/v3
 
 go 1.27
 

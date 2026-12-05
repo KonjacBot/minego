@@ -10,7 +10,7 @@ import (
 	"net/http"
 	"time"
 
-	pk "github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
+	pk "github.com/KonjacBot/minego/v3/pkg/mc/net/packet"
 )
 
 var ServicesURL = "https://api.minecraftservices.com"

@@ -9,10 +9,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/KonjacBot/minego/v2/pkg/mc/data/packetid"
-	pk "github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
+	"github.com/KonjacBot/minego/v3/pkg/mc/data/packetid"
+	pk "github.com/KonjacBot/minego/v3/pkg/mc/net/packet"
 
-	"github.com/KonjacBot/minego/v2/pkg/protocol/packet/game/client"
+	"github.com/KonjacBot/minego/v3/pkg/protocol/packet/game/client"
 )
 
 type testEvent struct{ N int }

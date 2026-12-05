@@ -1,8 +1,8 @@
 package protocol
 
 import (
-	pk "github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
-	"github.com/KonjacBot/minego/v2/pkg/mc/yggdrasil/user"
+	pk "github.com/KonjacBot/minego/v3/pkg/mc/net/packet"
+	"github.com/KonjacBot/minego/v3/pkg/mc/yggdrasil/user"
 	"github.com/google/uuid"
 )
 

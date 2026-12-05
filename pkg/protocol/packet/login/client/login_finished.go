@@ -3,8 +3,8 @@ package client
 import (
 	"github.com/google/uuid"
 
-	"github.com/KonjacBot/minego/v2/pkg/mc/data/packetid"
-	"github.com/KonjacBot/minego/v2/pkg/protocol"
+	"github.com/KonjacBot/minego/v3/pkg/mc/data/packetid"
+	"github.com/KonjacBot/minego/v3/pkg/protocol"
 )
 
 //codec:gen

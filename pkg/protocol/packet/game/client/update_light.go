@@ -1,6 +1,6 @@
 package client
 
-import "github.com/KonjacBot/minego/v2/pkg/mc/level"
+import "github.com/KonjacBot/minego/v3/pkg/mc/level"
 
 //codec:gen
 type UpdateLight struct {

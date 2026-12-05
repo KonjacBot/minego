@@ -5,9 +5,9 @@ import (
 	"io"
 	"strconv"
 
-	"github.com/KonjacBot/minego/v2/pkg/mc/level/biome"
-	"github.com/KonjacBot/minego/v2/pkg/mc/level/block"
-	pk "github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
+	"github.com/KonjacBot/minego/v3/pkg/mc/level/biome"
+	"github.com/KonjacBot/minego/v3/pkg/mc/level/block"
+	pk "github.com/KonjacBot/minego/v3/pkg/mc/net/packet"
 )
 
 type State interface {

@@ -5,10 +5,10 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/KonjacBot/minego/v2/pkg/mc/data/packetid"
-	configclient "github.com/KonjacBot/minego/v2/pkg/protocol/packet/configuration/client"
-	gameclient "github.com/KonjacBot/minego/v2/pkg/protocol/packet/game/client"
-	loginclient "github.com/KonjacBot/minego/v2/pkg/protocol/packet/login/client"
+	"github.com/KonjacBot/minego/v3/pkg/mc/data/packetid"
+	configclient "github.com/KonjacBot/minego/v3/pkg/protocol/packet/configuration/client"
+	gameclient "github.com/KonjacBot/minego/v3/pkg/protocol/packet/game/client"
+	loginclient "github.com/KonjacBot/minego/v3/pkg/protocol/packet/login/client"
 )
 
 func TestDecodeExactRejectsTrailingBytes(t *testing.T) {

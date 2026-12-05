@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/KonjacBot/minego/v2/pkg/mc/chat/sign"
-	pk "github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
-	"github.com/KonjacBot/minego/v2/pkg/mc/yggdrasil/user"
+	"github.com/KonjacBot/minego/v3/pkg/mc/chat/sign"
+	pk "github.com/KonjacBot/minego/v3/pkg/mc/net/packet"
+	"github.com/KonjacBot/minego/v3/pkg/mc/yggdrasil/user"
 	"github.com/google/uuid"
 )
 

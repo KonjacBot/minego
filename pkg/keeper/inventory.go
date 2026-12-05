@@ -3,14 +3,14 @@ package keeper
 import (
 	"slices"
 
-	"github.com/KonjacBot/minego/v2/pkg/mc/data/packetid"
-	"github.com/KonjacBot/minego/v2/pkg/mc/level/item"
-	pk "github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
-	"github.com/KonjacBot/minego/v2/pkg/mc/wire"
+	"github.com/KonjacBot/minego/v3/pkg/mc/data/packetid"
+	"github.com/KonjacBot/minego/v3/pkg/mc/level/item"
+	pk "github.com/KonjacBot/minego/v3/pkg/mc/net/packet"
+	"github.com/KonjacBot/minego/v3/pkg/mc/wire"
 
-	"github.com/KonjacBot/minego/v2/pkg/protocol/packet/game/client"
-	"github.com/KonjacBot/minego/v2/pkg/protocol/packet/game/server"
-	"github.com/KonjacBot/minego/v2/pkg/protocol/slot"
+	"github.com/KonjacBot/minego/v3/pkg/protocol/packet/game/client"
+	"github.com/KonjacBot/minego/v3/pkg/protocol/packet/game/server"
+	"github.com/KonjacBot/minego/v3/pkg/protocol/slot"
 )
 
 // playerSlots is the size of the player's own inventory menu (window 0):

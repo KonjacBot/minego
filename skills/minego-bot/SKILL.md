@@ -8,7 +8,7 @@ argument-hint: "Describe the Minecraft bot behavior you want to build"
 
 ## When to Use
 
-- Creating a new Minecraft bot in Go using `github.com/KonjacBot/minego/v2`
+- Creating a new Minecraft bot in Go using `github.com/KonjacBot/minego/v3`
 - Connecting to a Minecraft Java server, handling game events, or automating tasks
 - Working with inventory, player movement, world blocks, entities, or crafting
 - Extending an existing minego bot with new features
@@ -16,7 +16,7 @@ argument-hint: "Describe the Minecraft bot behavior you want to build"
 ## Module
 
 ```
-github.com/KonjacBot/minego/v2
+github.com/KonjacBot/minego/v3
 ```
 
 ## Core Architecture
@@ -45,9 +45,9 @@ import (
     "context"
     "os"
 
-    "github.com/KonjacBot/minego/v2/pkg/auth"
-    "github.com/KonjacBot/minego/v2/pkg/bot"
-    "github.com/KonjacBot/minego/v2/pkg/client"
+    "github.com/KonjacBot/minego/v3/pkg/auth"
+    "github.com/KonjacBot/minego/v3/pkg/bot"
+    "github.com/KonjacBot/minego/v3/pkg/client"
 )
 ```
 
@@ -252,7 +252,7 @@ Handle specific clientbound packets with `c.On`; the packet type is the
 handler's parameter:
 
 ```go
-import cp "github.com/KonjacBot/minego/v2/pkg/protocol/packet/game/client"
+import cp "github.com/KonjacBot/minego/v3/pkg/protocol/packet/game/client"
 
 c.On(func(ctx context.Context, p *cp.RecipeBookAdd) {
     // process recipes
@@ -262,7 +262,7 @@ c.On(func(ctx context.Context, p *cp.RecipeBookAdd) {
 Send serverbound packets with `WritePacket`:
 
 ```go
-import "github.com/KonjacBot/minego/v2/pkg/protocol/packet/game/server"
+import "github.com/KonjacBot/minego/v3/pkg/protocol/packet/game/server"
 
 c.WritePacket(ctx, &server.ClientCommand{Action: 0})
 c.WritePacket(ctx, &server.PlaceRecipe{
@@ -312,7 +312,7 @@ c.Player().UpdateLocation()
 ### Pathfinding
 
 ```go
-import "github.com/KonjacBot/minego/v2/pkg/game/player"
+import "github.com/KonjacBot/minego/v3/pkg/game/player"
 
 path, err := player.AStar(c.World(), startPos, goalPos, 4096)
 ```

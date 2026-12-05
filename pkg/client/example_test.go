@@ -5,12 +5,12 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/KonjacBot/minego/v2/pkg/bot"
-	"github.com/KonjacBot/minego/v2/pkg/client"
-	"github.com/KonjacBot/minego/v2/pkg/game/inventory"
-	"github.com/KonjacBot/minego/v2/pkg/game/player"
-	cp "github.com/KonjacBot/minego/v2/pkg/protocol/packet/game/client"
-	"github.com/KonjacBot/minego/v2/pkg/protocol/packet/game/server"
+	"github.com/KonjacBot/minego/v3/pkg/bot"
+	"github.com/KonjacBot/minego/v3/pkg/client"
+	"github.com/KonjacBot/minego/v3/pkg/game/inventory"
+	"github.com/KonjacBot/minego/v3/pkg/game/player"
+	cp "github.com/KonjacBot/minego/v3/pkg/protocol/packet/game/client"
+	"github.com/KonjacBot/minego/v3/pkg/protocol/packet/game/server"
 )
 
 // Subscribe to events and packets; the handler's parameter type selects what.

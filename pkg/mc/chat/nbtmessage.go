@@ -6,8 +6,8 @@ import (
 	"io"
 	"strconv"
 
-	"github.com/KonjacBot/minego/v2/pkg/mc/nbt"
-	pk "github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
+	"github.com/KonjacBot/minego/v3/pkg/mc/nbt"
+	pk "github.com/KonjacBot/minego/v3/pkg/mc/net/packet"
 )
 
 // ReadFrom decode Message in a Text component

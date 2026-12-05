@@ -6,9 +6,9 @@ import (
 	"encoding/hex"
 	"testing"
 
-	"github.com/KonjacBot/minego/v2/pkg/mc/chat"
-	en_us "github.com/KonjacBot/minego/v2/pkg/mc/data/lang/en-us"
-	"github.com/KonjacBot/minego/v2/pkg/mc/nbt"
+	"github.com/KonjacBot/minego/v3/pkg/mc/chat"
+	en_us "github.com/KonjacBot/minego/v3/pkg/mc/data/lang/en-us"
+	"github.com/KonjacBot/minego/v3/pkg/mc/nbt"
 )
 
 func TestMessage_ReadFrom_CapturedRaidBossEventTitle(t *testing.T) {

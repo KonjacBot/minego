@@ -1,11 +1,11 @@
 package client
 
 import (
-	"github.com/KonjacBot/minego/v2/pkg/mc/data/packetid"
-	pk "github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
+	"github.com/KonjacBot/minego/v3/pkg/mc/data/packetid"
+	pk "github.com/KonjacBot/minego/v3/pkg/mc/net/packet"
 
-	"github.com/KonjacBot/minego/v2/pkg/protocol/component"
-	"github.com/KonjacBot/minego/v2/pkg/protocol/particle"
+	"github.com/KonjacBot/minego/v3/pkg/protocol/component"
+	"github.com/KonjacBot/minego/v3/pkg/protocol/particle"
 )
 
 var _ ClientboundPacket = (*Explode)(nil)

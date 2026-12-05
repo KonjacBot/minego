@@ -7,12 +7,12 @@ import (
 
 	"github.com/go-gl/mathgl/mgl64"
 
-	pk "github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
+	pk "github.com/KonjacBot/minego/v3/pkg/mc/net/packet"
 
-	"github.com/KonjacBot/minego/v2/pkg/bot"
-	"github.com/KonjacBot/minego/v2/pkg/bus"
-	gameclient "github.com/KonjacBot/minego/v2/pkg/protocol/packet/game/client"
-	"github.com/KonjacBot/minego/v2/pkg/protocol/packet/game/server"
+	"github.com/KonjacBot/minego/v3/pkg/bot"
+	"github.com/KonjacBot/minego/v3/pkg/bus"
+	gameclient "github.com/KonjacBot/minego/v3/pkg/protocol/packet/game/client"
+	"github.com/KonjacBot/minego/v3/pkg/protocol/packet/game/server"
 )
 
 func TestEntityCombinedMoveUpdatesPositionAndRotation(t *testing.T) {

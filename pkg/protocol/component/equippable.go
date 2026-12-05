@@ -1,7 +1,7 @@
 package component
 
 import (
-	pk "github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
+	pk "github.com/KonjacBot/minego/v3/pkg/mc/net/packet"
 )
 
 // Equippable 是能穿戴的物品:音效是 holder(VarInt 大於 0 是編號加 1,0 接內嵌),

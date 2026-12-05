@@ -1,6 +1,6 @@
 package component
 
-import pk "github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
+import pk "github.com/KonjacBot/minego/v3/pkg/mc/net/packet"
 
 //codec:gen
 type PiercingWeapon struct {

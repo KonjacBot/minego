@@ -5,8 +5,8 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/KonjacBot/minego/v2/pkg/mc/nbt"
-	pk "github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
+	"github.com/KonjacBot/minego/v3/pkg/mc/nbt"
+	pk "github.com/KonjacBot/minego/v3/pkg/mc/net/packet"
 )
 
 // reflectDecode 是改用 nbt.Reader 之前的解碼方式(反射),拿來對照新版逐欄位相同。

@@ -1,9 +1,9 @@
 package client
 
 import (
-	"github.com/KonjacBot/minego/v2/pkg/mc/chat"
-	"github.com/KonjacBot/minego/v2/pkg/mc/data/packetid"
-	"github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
+	"github.com/KonjacBot/minego/v3/pkg/mc/chat"
+	"github.com/KonjacBot/minego/v3/pkg/mc/data/packetid"
+	"github.com/KonjacBot/minego/v3/pkg/mc/net/packet"
 )
 
 var _ ClientboundPacket = (*DisguisedChat)(nil)

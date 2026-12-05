@@ -4,8 +4,8 @@ import (
 	"bytes"
 	"testing"
 
-	"github.com/KonjacBot/minego/v2/pkg/mc/wire"
-	"github.com/KonjacBot/minego/v2/pkg/protocol/slot"
+	"github.com/KonjacBot/minego/v3/pkg/mc/wire"
+	"github.com/KonjacBot/minego/v3/pkg/protocol/slot"
 )
 
 // Every registered component, alone in a slot: the native codec must write

@@ -6,9 +6,9 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/KonjacBot/minego/v2/pkg/mc/level/item"
-	"github.com/KonjacBot/minego/v2/pkg/protocol/component"
-	"github.com/KonjacBot/minego/v2/pkg/protocol/slot"
+	"github.com/KonjacBot/minego/v3/pkg/mc/level/item"
+	"github.com/KonjacBot/minego/v3/pkg/protocol/component"
+	"github.com/KonjacBot/minego/v3/pkg/protocol/slot"
 )
 
 func TestEquipmentRoundTripMultipleEntries(t *testing.T) {

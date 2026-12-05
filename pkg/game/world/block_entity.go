@@ -3,13 +3,13 @@ package world
 import (
 	"context"
 
-	"github.com/KonjacBot/minego/v2/pkg/mc/level"
-	"github.com/KonjacBot/minego/v2/pkg/mc/level/block"
-	"github.com/KonjacBot/minego/v2/pkg/mc/nbt"
+	"github.com/KonjacBot/minego/v3/pkg/mc/level"
+	"github.com/KonjacBot/minego/v3/pkg/mc/level/block"
+	"github.com/KonjacBot/minego/v3/pkg/mc/nbt"
 
-	"github.com/KonjacBot/minego/v2/pkg/bot"
-	"github.com/KonjacBot/minego/v2/pkg/protocol"
-	cp "github.com/KonjacBot/minego/v2/pkg/protocol/packet/game/client"
+	"github.com/KonjacBot/minego/v3/pkg/bot"
+	"github.com/KonjacBot/minego/v3/pkg/protocol"
+	cp "github.com/KonjacBot/minego/v3/pkg/protocol/packet/game/client"
 )
 
 // 方塊實體(告示牌、箱子、旗幟…)存在區塊自己的 BlockEntity 清單裡:區塊封包本來就帶著,

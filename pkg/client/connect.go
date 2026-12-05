@@ -6,15 +6,15 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/KonjacBot/minego/v2/pkg/mc/chat"
-	"github.com/KonjacBot/minego/v2/pkg/mc/data/packetid"
-	mcnet "github.com/KonjacBot/minego/v2/pkg/mc/net"
-	pk "github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
+	"github.com/KonjacBot/minego/v3/pkg/mc/chat"
+	"github.com/KonjacBot/minego/v3/pkg/mc/data/packetid"
+	mcnet "github.com/KonjacBot/minego/v3/pkg/mc/net"
+	pk "github.com/KonjacBot/minego/v3/pkg/mc/net/packet"
 
-	"github.com/KonjacBot/minego/v2/pkg/auth"
-	configclient "github.com/KonjacBot/minego/v2/pkg/protocol/packet/configuration/client"
-	configserver "github.com/KonjacBot/minego/v2/pkg/protocol/packet/configuration/server"
-	gameserver "github.com/KonjacBot/minego/v2/pkg/protocol/packet/game/server"
+	"github.com/KonjacBot/minego/v3/pkg/auth"
+	configclient "github.com/KonjacBot/minego/v3/pkg/protocol/packet/configuration/client"
+	configserver "github.com/KonjacBot/minego/v3/pkg/protocol/packet/configuration/server"
+	gameserver "github.com/KonjacBot/minego/v3/pkg/protocol/packet/game/server"
 )
 
 func (b *Client) login(ctx context.Context) error {

@@ -3,9 +3,9 @@ package client
 import (
 	"io"
 
-	"github.com/KonjacBot/minego/v2/pkg/mc/data/packetid"
-	"github.com/KonjacBot/minego/v2/pkg/mc/level"
-	"github.com/KonjacBot/minego/v2/pkg/mc/wire"
+	"github.com/KonjacBot/minego/v3/pkg/mc/data/packetid"
+	"github.com/KonjacBot/minego/v3/pkg/mc/level"
+	"github.com/KonjacBot/minego/v3/pkg/mc/wire"
 )
 
 var _ ClientboundPacket = (*ForgetLevelChunk)(nil)

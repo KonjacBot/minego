@@ -6,12 +6,12 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/KonjacBot/minego/v2/pkg/mc/data/packetid"
-	"github.com/KonjacBot/minego/v2/pkg/mc/level/item"
-	pk "github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
-	_ "github.com/KonjacBot/minego/v2/pkg/protocol/component"
-	"github.com/KonjacBot/minego/v2/pkg/protocol/packet/game/client"
-	"github.com/KonjacBot/minego/v2/pkg/protocol/slot"
+	"github.com/KonjacBot/minego/v3/pkg/mc/data/packetid"
+	"github.com/KonjacBot/minego/v3/pkg/mc/level/item"
+	pk "github.com/KonjacBot/minego/v3/pkg/mc/net/packet"
+	_ "github.com/KonjacBot/minego/v3/pkg/protocol/component"
+	"github.com/KonjacBot/minego/v3/pkg/protocol/packet/game/client"
+	"github.com/KonjacBot/minego/v3/pkg/protocol/slot"
 )
 
 func benchSlot(i int) slot.Slot {

@@ -2,7 +2,7 @@
 
 package zh_tw
 
-import "github.com/KonjacBot/minego/v2/pkg/mc/chat"
+import "github.com/KonjacBot/minego/v3/pkg/mc/chat"
 
 func init() { chat.SetLanguage(Map) }
 

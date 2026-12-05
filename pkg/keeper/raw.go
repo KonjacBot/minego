@@ -1,7 +1,7 @@
 package keeper
 
 import (
-	"github.com/KonjacBot/minego/v2/pkg/mc/wire"
+	"github.com/KonjacBot/minego/v3/pkg/mc/wire"
 )
 
 // The snapshot reuses the server's own bytes wherever it can: finding where a

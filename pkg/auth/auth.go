@@ -21,14 +21,14 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/KonjacBot/minego/v2/pkg/mc/chat"
-	"github.com/KonjacBot/minego/v2/pkg/mc/data/packetid"
-	"github.com/KonjacBot/minego/v2/pkg/mc/net"
-	"github.com/KonjacBot/minego/v2/pkg/mc/net/CFB8"
-	pk "github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
+	"github.com/KonjacBot/minego/v3/pkg/mc/chat"
+	"github.com/KonjacBot/minego/v3/pkg/mc/data/packetid"
+	"github.com/KonjacBot/minego/v3/pkg/mc/net"
+	"github.com/KonjacBot/minego/v3/pkg/mc/net/CFB8"
+	pk "github.com/KonjacBot/minego/v3/pkg/mc/net/packet"
 
-	"github.com/KonjacBot/minego/v2/pkg/protocol/packet/login/client"
-	"github.com/KonjacBot/minego/v2/pkg/protocol/packet/login/server"
+	"github.com/KonjacBot/minego/v3/pkg/protocol/packet/login/client"
+	"github.com/KonjacBot/minego/v3/pkg/protocol/packet/login/server"
 )
 
 var (

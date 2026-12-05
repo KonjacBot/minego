@@ -1,16 +1,16 @@
 package metadata
 
 import (
-	"github.com/KonjacBot/minego/v2/pkg/mc/chat"
-	"github.com/KonjacBot/minego/v2/pkg/mc/nbt"
-	pk "github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
-	"github.com/KonjacBot/minego/v2/pkg/mc/yggdrasil/user"
-	"github.com/KonjacBot/minego/v2/pkg/protocol"
+	"github.com/KonjacBot/minego/v3/pkg/mc/chat"
+	"github.com/KonjacBot/minego/v3/pkg/mc/nbt"
+	pk "github.com/KonjacBot/minego/v3/pkg/mc/net/packet"
+	"github.com/KonjacBot/minego/v3/pkg/mc/yggdrasil/user"
+	"github.com/KonjacBot/minego/v3/pkg/protocol"
 	"github.com/google/uuid"
 
-	"github.com/KonjacBot/minego/v2/pkg/protocol/component"
-	"github.com/KonjacBot/minego/v2/pkg/protocol/particle"
-	"github.com/KonjacBot/minego/v2/pkg/protocol/slot"
+	"github.com/KonjacBot/minego/v3/pkg/protocol/component"
+	"github.com/KonjacBot/minego/v3/pkg/protocol/particle"
+	"github.com/KonjacBot/minego/v3/pkg/protocol/slot"
 )
 
 type Byte struct {

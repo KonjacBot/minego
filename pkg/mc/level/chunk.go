@@ -7,9 +7,9 @@ import (
 	"io"
 	"math/bits"
 
-	"github.com/KonjacBot/minego/v2/pkg/mc/level/block"
-	"github.com/KonjacBot/minego/v2/pkg/mc/nbt"
-	pk "github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
+	"github.com/KonjacBot/minego/v3/pkg/mc/level/block"
+	"github.com/KonjacBot/minego/v3/pkg/mc/nbt"
+	pk "github.com/KonjacBot/minego/v3/pkg/mc/net/packet"
 )
 
 type ChunkPos [2]int32

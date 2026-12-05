@@ -6,11 +6,11 @@ import (
 
 	"github.com/go-gl/mathgl/mgl64"
 
-	"github.com/KonjacBot/minego/v2/pkg/mc/data/entity"
-	"github.com/KonjacBot/minego/v2/pkg/mc/level/block"
+	"github.com/KonjacBot/minego/v3/pkg/mc/data/entity"
+	"github.com/KonjacBot/minego/v3/pkg/mc/level/block"
 
-	"github.com/KonjacBot/minego/v2/pkg/bot"
-	"github.com/KonjacBot/minego/v2/pkg/protocol"
+	"github.com/KonjacBot/minego/v3/pkg/bot"
+	"github.com/KonjacBot/minego/v3/pkg/protocol"
 )
 
 func BenchmarkAStarOpenPlane80(b *testing.B) {

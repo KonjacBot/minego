@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/KonjacBot/minego/v2/pkg/mc/nbt"
+	"github.com/KonjacBot/minego/v3/pkg/mc/nbt"
 )
 
 // 用 nbt 反射解碼(舊的建表方式)當對照,確認查表與它逐狀態一致。

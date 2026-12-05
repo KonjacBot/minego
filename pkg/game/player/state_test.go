@@ -10,16 +10,16 @@ import (
 
 	"github.com/go-gl/mathgl/mgl64"
 
-	"github.com/KonjacBot/minego/v2/pkg/mc/chat"
-	"github.com/KonjacBot/minego/v2/pkg/mc/data/entity"
-	"github.com/KonjacBot/minego/v2/pkg/mc/level/block"
+	"github.com/KonjacBot/minego/v3/pkg/mc/chat"
+	"github.com/KonjacBot/minego/v3/pkg/mc/data/entity"
+	"github.com/KonjacBot/minego/v3/pkg/mc/level/block"
 
-	"github.com/KonjacBot/minego/v2/pkg/bot"
-	"github.com/KonjacBot/minego/v2/pkg/bus"
-	"github.com/KonjacBot/minego/v2/pkg/protocol"
-	gameclient "github.com/KonjacBot/minego/v2/pkg/protocol/packet/game/client"
-	"github.com/KonjacBot/minego/v2/pkg/protocol/packet/game/server"
-	"github.com/KonjacBot/minego/v2/pkg/protocol/slot"
+	"github.com/KonjacBot/minego/v3/pkg/bot"
+	"github.com/KonjacBot/minego/v3/pkg/bus"
+	"github.com/KonjacBot/minego/v3/pkg/protocol"
+	gameclient "github.com/KonjacBot/minego/v3/pkg/protocol/packet/game/client"
+	"github.com/KonjacBot/minego/v3/pkg/protocol/packet/game/server"
+	"github.com/KonjacBot/minego/v3/pkg/protocol/slot"
 )
 
 func TestPlayerPositionAcknowledgesAbsoluteState(t *testing.T) {

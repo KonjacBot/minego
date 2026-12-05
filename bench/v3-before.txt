@@ -1,10 +1,10 @@
 # before the wire codec (reflection based io codec); same benchmarks, Windows i7-13700K
-pkg: github.com/KonjacBot/minego/v2/pkg/client
+pkg: github.com/KonjacBot/minego/v3/pkg/client
 BenchmarkHandleGame-24    	     478	    724218 ns/op	  13.81 MB/s	       787.2 ns/packet	   26931 B/op	    1772 allocs/op
 BenchmarkHandleGame-24    	     901	   3664854 ns/op	   2.73 MB/s	      3984 ns/packet	   26929 B/op	    1772 allocs/op
 BenchmarkHandleGame-24    	    2779	    367632 ns/op	  27.20 MB/s	       399.6 ns/packet	   26920 B/op	    1772 allocs/op
 PASS
-ok  	github.com/KonjacBot/minego/v2/pkg/client	49.533s
+ok  	github.com/KonjacBot/minego/v3/pkg/client	49.533s
 BenchmarkPacketDecode/AwardStats-24         	  113372	      3204 ns/op	  57.11 MB/s	     532 B/op	       4 allocs/op
 BenchmarkPacketDecode/AwardStats-24         	  124120	      2937 ns/op	  62.31 MB/s	     532 B/op	       4 allocs/op
 BenchmarkPacketDecode/AwardStats-24         	   97030	      3278 ns/op	  55.83 MB/s	     532 B/op	       4 allocs/op
@@ -36,7 +36,7 @@ BenchmarkPacketEncode/MovePosRot-24         	 4334174	        82.82 ns/op	      
 BenchmarkPacketEncode/MovePosRot-24         	 4618522	        83.73 ns/op	      16 B/op	       7 allocs/op
 BenchmarkPacketEncode/MovePosRot-24         	 4878094	        81.61 ns/op	      16 B/op	       7 allocs/op
 PASS
-ok  	github.com/KonjacBot/minego/v2/pkg/protocol/packet/game/client	12.270sBenchmarkKeeperState/ContainerSetContent         	   13765	     24619 ns/op	  13.85 MB/s	   13264 B/op	     267 allocs/op
+ok  	github.com/KonjacBot/minego/v3/pkg/protocol/packet/game/client	12.270sBenchmarkKeeperState/ContainerSetContent         	   13765	     24619 ns/op	  13.85 MB/s	   13264 B/op	     267 allocs/op
 BenchmarkKeeperState/ContainerSetContent         	   13815	     26756 ns/op	  12.74 MB/s	   13264 B/op	     267 allocs/op
 BenchmarkKeeperState/ContainerSetContent         	   21219	     16847 ns/op	  20.24 MB/s	   13264 B/op	     267 allocs/op
 BenchmarkKeeperState/PlayerInfoUpdate            	   48254	      7287 ns/op	  74.38 MB/s	    2234 B/op	     141 allocs/op
@@ -46,4 +46,4 @@ BenchmarkKeeperState/MoveEntity                  	 2322892	       148.1 ns/op	  
 BenchmarkKeeperState/MoveEntity                  	 2087854	       156.9 ns/op	  63.73 MB/s	      70 B/op	       5 allocs/op
 BenchmarkKeeperState/MoveEntity                  	 2360757	       181.8 ns/op	  55.00 MB/s	      70 B/op	       5 allocs/op
 PASS
-ok  	github.com/KonjacBot/minego/v2/pkg/keeper	3.594s
+ok  	github.com/KonjacBot/minego/v3/pkg/keeper	3.594s

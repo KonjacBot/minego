@@ -5,7 +5,7 @@ package recipe
 import (
 	"io"
 
-	"github.com/KonjacBot/minego/v2/pkg/mc/net/packet"
+	"github.com/KonjacBot/minego/v3/pkg/mc/net/packet"
 )
 
 func (c *Shapeless) ReadFrom(r io.Reader) (n int64, err error) {

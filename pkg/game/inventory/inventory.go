@@ -4,11 +4,11 @@ import (
 	"context"
 	"sync"
 
-	"github.com/KonjacBot/minego/v2/pkg/mc/level/item"
+	"github.com/KonjacBot/minego/v3/pkg/mc/level/item"
 
-	"github.com/KonjacBot/minego/v2/pkg/bot"
-	"github.com/KonjacBot/minego/v2/pkg/protocol/packet/game/server"
-	"github.com/KonjacBot/minego/v2/pkg/protocol/slot"
+	"github.com/KonjacBot/minego/v3/pkg/bot"
+	"github.com/KonjacBot/minego/v3/pkg/protocol/packet/game/server"
+	"github.com/KonjacBot/minego/v3/pkg/protocol/slot"
 )
 
 // Container 代表一個容器

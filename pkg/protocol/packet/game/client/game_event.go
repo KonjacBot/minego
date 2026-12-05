@@ -1,7 +1,7 @@
 package client
 
 import (
-	"github.com/KonjacBot/minego/v2/pkg/mc/data/packetid"
+	"github.com/KonjacBot/minego/v3/pkg/mc/data/packetid"
 )
 
 var _ ClientboundPacket = (*GameEvent)(nil)
