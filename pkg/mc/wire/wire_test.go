@@ -89,7 +89,7 @@ func TestWriterMatchesLegacy(t *testing.T) {
 	r := wire.NewReader(w.B)
 	if r.Bool() != true || r.Int8() != -5 || r.Uint8() != 200 || r.Int16() != -300 || r.Uint16() != 60000 ||
 		r.Int32() != -70000 || r.Int64() != math.MinInt64 || r.Float32() != 1.5 || r.Float64() != -2.25 ||
-		r.UUID() != id || r.String() != "龍 minecraft:stone" || !bytes.Equal(r.ByteArray(), []byte{1, 2, 3}) {
+		r.UUID() != id || r.Str() != "龍 minecraft:stone" || !bytes.Equal(r.ByteArray(), []byte{1, 2, 3}) {
 		t.Fatal("scalars did not read back")
 	}
 	if r.Err() != nil || r.Len() != 0 {
@@ -127,9 +127,9 @@ func TestReaderErrors(t *testing.T) {
 		{"varint too long", []byte{0x80, 0x80, 0x80, 0x80, 0x80, 0x01}, func(r *wire.Reader) { r.VarInt() }},
 		{"varint cut", []byte{0x80}, func(r *wire.Reader) { r.VarInt() }},
 		{"varlong too long", bytes.Repeat([]byte{0x80}, 11), func(r *wire.Reader) { r.VarLong() }},
-		{"string negative", []byte{0xff, 0xff, 0xff, 0xff, 0x0f, 'a'}, func(r *wire.Reader) { r.String() }},
-		{"string beyond data", []byte{64, 'a', 'b'}, func(r *wire.Reader) { r.String() }},
-		{"string huge", []byte{0xff, 0xff, 0xff, 0xff, 0x07, 'a'}, func(r *wire.Reader) { r.String() }},
+		{"string negative", []byte{0xff, 0xff, 0xff, 0xff, 0x0f, 'a'}, func(r *wire.Reader) { r.Str() }},
+		{"string beyond data", []byte{64, 'a', 'b'}, func(r *wire.Reader) { r.Str() }},
+		{"string huge", []byte{0xff, 0xff, 0xff, 0xff, 0x07, 'a'}, func(r *wire.Reader) { r.Str() }},
 		{"bytearray huge", []byte{0xff, 0xff, 0xff, 0xff, 0x07, 1}, func(r *wire.Reader) { r.ByteArray() }},
 		{"count beyond data", []byte{9, 1, 2}, func(r *wire.Reader) { r.Count(1) }},
 		{"count wide elements", []byte{4, 1, 2, 3, 4}, func(r *wire.Reader) { r.Count(8) }},
@@ -144,7 +144,7 @@ func TestReaderErrors(t *testing.T) {
 			tt.read(r)
 			// Later reads after a failure return zero values and keep the first error.
 			first := r.Err()
-			if r.Int64() != 0 || r.String() != "" || r.UUID() != (uuid.UUID{}) {
+			if r.Int64() != 0 || r.Str() != "" || r.UUID() != (uuid.UUID{}) {
 				t.Error("reads after a failure must return zero values")
 			}
 			runtime.ReadMemStats(&after)
@@ -171,7 +171,7 @@ func TestTruncationNeverPanics(t *testing.T) {
 	for cut := 0; cut < len(w.B); cut++ {
 		r := wire.NewReader(w.B[:cut])
 		r.VarInt()
-		r.String()
+		r.Str()
 		r.UUID()
 		r.Position()
 		r.ByteArray()
@@ -192,7 +192,7 @@ func TestStreamReaderReadsExactly(t *testing.T) {
 	src := bytes.NewReader(append(append([]byte{}, w.B...), marker...))
 
 	r := wire.NewStreamReader(src)
-	if r.VarInt() != 70000 || r.String() != "stream" || r.Int32() != 7 || r.Err() != nil {
+	if r.VarInt() != 70000 || r.Str() != "stream" || r.Int32() != 7 || r.Err() != nil {
 		t.Fatalf("stream decode failed: %v", r.Err())
 	}
 	rest, _ := io.ReadAll(src)

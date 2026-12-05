@@ -14,6 +14,7 @@ import (
 	"testing"
 
 	"github.com/KonjacBot/minego/v2/pkg/mc/data/packetid"
+	"github.com/KonjacBot/minego/v2/pkg/mc/wire"
 	configclient "github.com/KonjacBot/minego/v2/pkg/protocol/packet/configuration/client"
 	configserver "github.com/KonjacBot/minego/v2/pkg/protocol/packet/configuration/server"
 	gameclient "github.com/KonjacBot/minego/v2/pkg/protocol/packet/game/client"
@@ -174,4 +175,105 @@ func oldRoundTrip(p goldenPacket, i int) (data []byte, ok bool) {
 		return nil, false
 	}
 	return buf.Bytes(), true
+}
+
+type goldenNamer string
+
+func (n goldenNamer) String() string { return string(n) }
+
+// TestGoldenCompat checks every golden sample against the generated codecs:
+// same bytes out, same value back, exact Len, exact Skip, no panic on any
+// truncation, and the io adapters agree.
+func TestGoldenCompat(t *testing.T) {
+	raw, err := os.ReadFile("testdata/golden.txt")
+	if err != nil {
+		t.Fatal(err)
+	}
+	byKey := map[string]goldenPacket{}
+	for _, p := range goldenPackets() {
+		byKey[p.key] = p
+	}
+	lines := strings.Split(strings.TrimSpace(strings.ReplaceAll(string(raw), "\r", "")), "\n")
+	native := 0
+	for _, line := range lines {
+		f := strings.Fields(line)
+		if len(f) == 2 {
+			f = append(f, "")
+		}
+		if len(f) != 3 {
+			t.Fatalf("bad golden line %q", line)
+		}
+		p, ok := byKey[f[0]]
+		if !ok {
+			t.Errorf("%s: packet no longer registered", f[0])
+			continue
+		}
+		want, err := hex.DecodeString(f[2])
+		if err != nil {
+			t.Fatal(err)
+		}
+		name := goldenNamer(f[0] + "#" + f[1])
+
+		// io adapters, for every packet whether generated or hand written
+		back := p.new()
+		r := bytes.NewReader(append(append([]byte{}, want...), 0xAA))
+		n, err := back.(io.ReaderFrom).ReadFrom(r)
+		if rest := strings.Contains(f[0], "CustomPayload") || strings.Contains(f[0], "CustomQueryAnswer"); rest {
+			// these read everything up to the end of the packet
+			if err != nil {
+				t.Errorf("%s: ReadFrom = %d, %v", name, n, err)
+			}
+			r = bytes.NewReader(want)
+			back = p.new()
+			n, err = back.(io.ReaderFrom).ReadFrom(r)
+		}
+		if err != nil || n != int64(len(want)) || (r.Len() != 1 && r.Len() != 0) {
+			t.Errorf("%s: ReadFrom = %d, %v (%d bytes left, want 1)", name, n, err, r.Len())
+			continue
+		}
+		var again bytes.Buffer
+		if _, err := back.(io.WriterTo).WriteTo(&again); err != nil || !bytes.Equal(again.Bytes(), want) {
+			t.Errorf("%s: WriteTo after ReadFrom = %x (%v), want %x", name, again.Bytes(), err, want)
+		}
+
+		dec, isNative := back.(wire.Decoder)
+		enc, _ := back.(wire.Encoder)
+		if !isNative || enc == nil {
+			continue
+		}
+		native++
+		v := p.new().(wire.Decoder)
+		if err := wire.Unmarshal(name, want, v); err != nil {
+			t.Errorf("%s: %v", name, err)
+			continue
+		}
+		got, err := wire.Marshal(v.(wire.Encoder))
+		if err != nil || !bytes.Equal(got, want) {
+			t.Errorf("%s: Encode = %x (%v), want %x", name, got, err, want)
+		}
+		if n := v.(wire.Encoder).Len(); n != len(want) {
+			t.Errorf("%s: Len() = %d, want %d", name, n, len(want))
+		}
+		if s, ok := v.(interface{ Skip(*wire.Reader) }); ok {
+			rd := wire.NewReader(want)
+			s.Skip(rd)
+			if rd.Err() != nil || rd.Len() != 0 {
+				t.Errorf("%s: Skip stopped at %d/%d (%v)", name, rd.Offset(), len(want), rd.Err())
+			}
+		}
+		for cut := range want {
+			func() {
+				defer func() {
+					if r := recover(); r != nil {
+						t.Errorf("%s: panic decoding %d of %d bytes: %v", name, cut, len(want), r)
+					}
+				}()
+				_ = wire.Unmarshal(name, want[:cut], p.new().(wire.Decoder))
+				_ = dec
+			}()
+		}
+	}
+	if native < len(lines)/2 {
+		t.Errorf("only %d of %d samples ran on the generated codec", native, len(lines))
+	}
 }

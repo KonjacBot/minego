@@ -142,7 +142,7 @@ func (r *Reader) takeSlow(n int) []byte {
 			r.buf = r.buf[:start+n-have]
 			if m, err := io.ReadFull(r.src, r.buf[start:]); err != nil {
 				r.buf = r.buf[:start+m]
-				if errors.Is(err, io.EOF) {
+				if have+m > 0 && errors.Is(err, io.EOF) {
 					err = io.ErrUnexpectedEOF
 				}
 				r.Fail(err)
@@ -152,7 +152,13 @@ func (r *Reader) takeSlow(n int) []byte {
 				return b
 			}
 		default:
-			r.Fail(io.ErrUnexpectedEOF)
+			// Like io.ReadFull: EOF when nothing was there, unexpected EOF when
+			// the value was cut in the middle. Callers (and tests) tell them apart.
+			if len(r.buf) == r.off {
+				r.Fail(io.EOF)
+			} else {
+				r.Fail(io.ErrUnexpectedEOF)
+			}
 		}
 	}
 	if n >= 0 && n <= len(zeros) {
@@ -273,8 +279,8 @@ func (r *Reader) Count(minElem int) int {
 	return int(n)
 }
 
-// String reads a VarInt length followed by that many bytes.
-func (r *Reader) String() string {
+// Str reads a VarInt length followed by that many bytes as a string.
+func (r *Reader) Str() string {
 	n := r.Count(1)
 	if n == 0 {
 		return ""
@@ -398,9 +404,6 @@ func (r *Reader) Legacy(f io.ReaderFrom) {
 	}
 	start := r.off
 	if _, err := f.ReadFrom(r); err != nil {
-		if errors.Is(err, io.EOF) {
-			err = io.ErrUnexpectedEOF
-		}
 		r.off = min(start, len(r.buf))
 		r.Fail(err)
 	}

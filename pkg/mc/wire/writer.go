@@ -111,6 +111,15 @@ func (w *Writer) ByteArray(b []byte) {
 	w.B = append(w.B, b...)
 }
 
+// Fixed writes exactly n bytes: b, cut or zero padded to that size.
+func (w *Writer) Fixed(b []byte, n int) {
+	b = b[:min(len(b), n)]
+	w.B = append(w.B, b...)
+	for range n - len(b) {
+		w.B = append(w.B, 0)
+	}
+}
+
 // Raw writes b as is.
 func (w *Writer) Raw(b []byte) { w.B = append(w.B, b...) }
 
