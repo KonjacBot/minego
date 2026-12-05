@@ -1,5 +1,5 @@
 // Command states 讀 block_states.nbt 與 blocks.go、properties_enum.go,產生 states.go:
-// 狀態編號 → 方塊種類與屬性值的查表。不用反射,執行時也不再解開 nbt。
+// 狀態編號 → 方塊種類與屬性值的查表。不用反射,執行時不解 nbt。
 //
 // 用法(在 pkg/mc/level/block 下):go run ./generator/states
 package main

@@ -19,7 +19,7 @@ type name string
 
 func (n name) String() string { return string(n) }
 
-// encoded builds the legacy encoding of fields, the reference the new codec
+// encoded builds the io based encoding of fields, the reference the wire codec
 // must match byte for byte.
 func encoded(t testing.TB, fields ...pk.FieldEncoder) []byte {
 	t.Helper()
@@ -212,7 +212,7 @@ func TestStreamReaderShortSource(t *testing.T) {
 	}
 }
 
-// legacyField uses only io.Reader/io.Writer, like the types that predate wire.
+// legacyField uses only io.Reader/io.Writer, like types that only have the io codec.
 type legacyField struct{ v pk.VarInt }
 
 func (l legacyField) WriteTo(w io.Writer) (int64, error)   { return l.v.WriteTo(w) }

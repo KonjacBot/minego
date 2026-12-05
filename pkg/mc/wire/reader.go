@@ -463,7 +463,7 @@ func (r *Reader) nbtLen() int {
 }
 
 // Read implements io.Reader so decoders written against io.Reader (the
-// hand-written types that predate this package) can run on a Reader.
+// hand-written types that only have the io codec) can run on a Reader.
 func (r *Reader) Read(p []byte) (int, error) {
 	if len(p) == 0 {
 		return 0, nil

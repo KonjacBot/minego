@@ -228,7 +228,7 @@ func (p *Packet) unpackWithoutCompression(r io.Reader) error {
 
 // inflater holds the per-frame state of compressed decoding so it can be
 // reused: the raw frame buffer, a reader over it and a zlib reader. Creating a
-// zlib reader allocates its ~40 KB window, which used to dominate the cost of
+// zlib reader allocates its ~40 KB window, which would dominate the cost of
 // reading a compressed packet.
 type inflater struct {
 	frame []byte

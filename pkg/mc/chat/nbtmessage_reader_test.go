@@ -9,7 +9,7 @@ import (
 	pk "github.com/KonjacBot/minego/v3/pkg/mc/net/packet"
 )
 
-// reflectDecode 是改用 nbt.Reader 之前的解碼方式(反射),拿來對照新版逐欄位相同。
+// reflectDecode 用反射解碼,拿來對照 nbt.Reader 的結果逐欄位相同。
 func reflectDecode(t *testing.T, data []byte) (Message, error) {
 	t.Helper()
 	var m Message

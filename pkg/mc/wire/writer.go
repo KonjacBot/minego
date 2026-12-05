@@ -124,7 +124,7 @@ func (w *Writer) Fixed(b []byte, n int) {
 func (w *Writer) Raw(b []byte) { w.B = append(w.B, b...) }
 
 // Write implements io.Writer so encoders written against io.Writer (the
-// hand-written types that predate this package) can run on a Writer.
+// hand-written types that only have the io codec) can run on a Writer.
 func (w *Writer) Write(p []byte) (int, error) {
 	w.B = append(w.B, p...)
 	return len(p), nil

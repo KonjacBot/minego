@@ -35,7 +35,7 @@ func TestLengthPrefixedFieldsRejectBadLengths(t *testing.T) {
 	lengths := map[string]int32{
 		"negative":              -1,
 		"beyond-remaining":      64,         // only a few bytes follow
-		"huge-beyond-remaining": 0x7fffffff, // 5 bytes that used to allocate 2 GB
+		"huge-beyond-remaining": 0x7fffffff, // 5 bytes that would ask for 2 GB
 	}
 	for name, newDecoder := range decoders {
 		for lname, length := range lengths {

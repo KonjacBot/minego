@@ -91,7 +91,7 @@ func viewOf(r DecoderReader) (view []byte, ok bool) {
 		if r.Len() == 0 {
 			return nil, true
 		}
-		// 複製 Reader 結構(共用同一段記憶體)再 WriteTo,原本的讀取位置不動。
+		// 複製 Reader 結構(共用同一段記憶體)再 WriteTo,呼叫端的讀取位置不動。
 		c := *r
 		sc := capturePool.Get().(*sliceCapture)
 		_, _ = c.WriteTo(sc)

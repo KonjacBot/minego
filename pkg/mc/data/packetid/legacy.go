@@ -1,6 +1,6 @@
 package packetid
 
-// This file might be remove in the future go-mc!!!
+// Packet ids kept under their protocol names for callers that still use them.
 
 // Login Clientbound
 //

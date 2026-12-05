@@ -8,7 +8,7 @@ import (
 )
 
 // JukeboxPlayable 是唱片能放的歌:26.2 只有 Holder<JukeboxSong>,
-// VarInt 大於 0 是登錄表編號加 1,0 接內嵌的 JukeboxSongData(舊版開頭還有一個 mode byte,已經拿掉)。
+// VarInt 大於 0 是登錄表編號加 1,0 接內嵌的 JukeboxSongData(開頭沒有 mode byte)。
 type JukeboxPlayable struct {
 	SongData packet.OptID[JukeboxSongData, *JukeboxSongData]
 }

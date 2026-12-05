@@ -7,7 +7,7 @@ import (
 )
 
 // TestExplodeDecodesServerPacket decodes a 26.2 explosion captured from a live server (a TNT next to the bot):
-// it used to stop after the knockback field and fail with unexpected EOF, ending the connection.
+// the decoder must read past the knockback field to the end, or the read fails with unexpected EOF and the connection ends.
 func TestExplodeDecodesServerPacket(t *testing.T) {
 	raw, err := hex.DecodeString("c09b6570f264824940" + "50a519c7eba82e40a2ce09b737fb2440600000000000000021ed0d00")
 	if err != nil {

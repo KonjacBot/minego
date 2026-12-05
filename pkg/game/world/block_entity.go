@@ -43,10 +43,10 @@ func (w *World) handleBlockEntities(c bot.Client) {
 	})
 }
 
-// BlockEntity 回傳 pos 的方塊實體種類(go-mc block.EntityType)與 NBT;
+// BlockEntity 回傳 pos 的方塊實體種類(block.EntityType)與 NBT;
 // 區塊沒載入或那裡沒有方塊實體時 ok 為 false。
 //
-// 回傳值只用 protocol 與 go-mc 的型別,呼叫端可以用介面斷言選用這個能力,
+// 回傳值只用 protocol 與 pkg/mc 的型別,呼叫端可以用介面斷言選用這個能力,
 // 不必跟著升級 minego 才編得過。
 func (w *World) BlockEntity(pos protocol.Position) (typ int32, data nbt.RawMessage, ok bool) {
 	w.chunkLock.RLock()

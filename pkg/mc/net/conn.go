@@ -74,7 +74,7 @@ func DialMCTimeout(addr string, timeout time.Duration) (*Conn, error) {
 // [Dialer] is its default implementation, and support SRV lookup.
 //
 // Typically, if you want to use built-in proxies or custom dialer,
-// you can hook go-mc/bot package by implement this interface.
+// you can plug them in by implementing this interface.
 // When implementing a custom MCDialer, SRV lookup is optional.
 type MCDialer interface {
 	// The DialMCContext dial TCP connection to a minecraft server, and warp the net.Conn by calling [WrapConn].

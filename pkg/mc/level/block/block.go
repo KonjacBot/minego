@@ -6,7 +6,7 @@ import (
 	"github.com/KonjacBot/minego/v3/pkg/mc/nbt"
 )
 
-// Block 是一個帶屬性值的方塊,寫法同以前:block.OakLog{Axis: block.Y}。
+// Block 是一個帶屬性值的方塊,寫法如 block.OakLog{Axis: block.Y}。
 // 它只是給人寫、給人讀的樣子;存在區塊與封包裡的是 StateID,
 // 兩者的對應全部查 states.go 的表(StateOf、StateList),不靠反射。
 type Block interface {
@@ -100,7 +100,7 @@ func StateOf(b Block) (id StateID, ok bool) {
 	return StateID(s), true
 }
 
-// StateOfOrZero 同 StateOf,但認不得時回傳 0(air),等同以前 ToStateID[b] 的寫法。
+// StateOfOrZero 同 StateOf,但認不得時回傳 0(air),單值形式,不必檢查 ok。
 func StateOfOrZero(b Block) StateID {
 	id, _ := StateOf(b)
 	return id

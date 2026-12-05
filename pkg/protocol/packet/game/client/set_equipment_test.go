@@ -111,7 +111,7 @@ func TestSetEquipmentReadFromWire(t *testing.T) {
 }
 
 // 實際封包:殭屍拿著有兩隻蜜蜂的蜂巢。26.2 的蜜蜂資料前面多一個實體種類編號,
-// 以前只讀 NBT,整包少讀到最後就 unexpected EOF 斷線。
+// 只讀 NBT 的話整包會少讀到最後,變成 unexpected EOF 斷線。
 func TestSetEquipmentWithBees(t *testing.T) {
 	data, err := os.ReadFile("testdata/set_equipment_bees.bin")
 	if err != nil {
