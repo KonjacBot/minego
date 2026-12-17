@@ -190,6 +190,51 @@ func TestManagerMirrorsStandalonePlayerUpdatesIntoOpenMenu(t *testing.T) {
 	}
 }
 
+func TestManagerAppliesPlayerUpdatesForAMenuItClosedItself(t *testing.T) {
+	// Clicks are not predicted, so their results come back after the client
+	// may already have closed the menu. The player part still has to reach
+	// window 0; updates for other slots, or after another menu opens, do not.
+	c := newInventoryTestClient()
+	m := NewManager(c)
+	c.inventory = m
+
+	const playerStart = 27
+	c.handler.DispatchPacket(context.Background(), &gameclient.OpenScreen{WindowID: 5})
+	c.handler.DispatchPacket(context.Background(), &gameclient.SetContainerContent{
+		WindowID: 5, StateID: 4, Slots: make([]slot.Slot, playerStart+36),
+	})
+	m.Close()
+
+	c.handler.DispatchPacket(context.Background(), &gameclient.ContainerSetSlot{
+		ContainerID: 5, StateID: 5, Slot: 0, ItemStack: slot.Slot{ItemID: 6, Count: 1},
+	})
+	c.handler.DispatchPacket(context.Background(), &gameclient.ContainerSetSlot{
+		ContainerID: 5, StateID: 6, Slot: playerStart + 3, ItemStack: slot.Slot{ItemID: 7, Count: 64},
+	})
+	if got := m.Inventory().GetSlot(12); got.ItemID != 7 || got.Count != 64 {
+		t.Fatalf("inventory slot 12 after a late update = %#v, want item 7 x64", got)
+	}
+	full := make([]slot.Slot, playerStart+36)
+	full[playerStart+35] = slot.Slot{ItemID: 8, Count: 2}
+	c.handler.DispatchPacket(context.Background(), &gameclient.SetContainerContent{
+		WindowID: 5, StateID: 7, Slots: full,
+	})
+	if got := m.Inventory().GetSlot(44); got.ItemID != 8 || got.Count != 2 {
+		t.Fatalf("inventory slot 44 after late full content = %#v, want item 8 x2", got)
+	}
+	if got := m.Inventory().GetSlot(9); got.Count != 0 {
+		t.Fatalf("container slot leaked into inventory slot 9: %#v", got)
+	}
+
+	c.handler.DispatchPacket(context.Background(), &gameclient.OpenScreen{WindowID: 6})
+	c.handler.DispatchPacket(context.Background(), &gameclient.ContainerSetSlot{
+		ContainerID: 5, Slot: playerStart + 4, ItemStack: slot.Slot{ItemID: 9, Count: 1},
+	})
+	if got := m.Inventory().GetSlot(13); got.Count != 0 {
+		t.Fatalf("update for a menu closed before the current one changed inventory slot 13: %#v", got)
+	}
+}
+
 func TestManagerInventoryIncludesCraftingResultSlot(t *testing.T) {
 	m := NewManager(newInventoryTestClient())
 	if got := m.Inventory().SlotCount(); got != 46 {

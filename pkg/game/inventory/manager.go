@@ -21,6 +21,14 @@ type Manager struct {
 	currentContainerID int32
 	currentMenuType    int32
 	currentMenuTitle   chat.Message
+	// closingID is the menu this client closed itself whose close the server
+	// may not have handled yet. Clicks are not predicted: their results arrive
+	// later as updates for that menu, and the player part of those still has
+	// to reach window 0, or whatever the last clicks moved into the inventory
+	// stays invisible until the next menu opens. closingStart is where the
+	// player inventory starts in that menu.
+	closingID    int32
+	closingStart int
 }
 
 func NewManager(c bot.Client) *Manager {
@@ -39,6 +47,8 @@ func NewManager(c bot.Client) *Manager {
 		} else if p.WindowID == m.currentContainerID && m.container != nil {
 			m.container.SetSlots(p.Slots)
 			m.container.setStateID(p.StateID)
+			m.mirrorExternalPlayerContentLocked(p.Slots)
+		} else if m.closingID > 0 && p.WindowID == m.closingID {
 			m.mirrorExternalPlayerContentLocked(p.Slots)
 		}
 
@@ -66,6 +76,10 @@ func NewManager(c bot.Client) *Manager {
 			m.container.SetSlot(int(p.Slot), p.ItemStack)
 			m.container.setStateID(p.StateID)
 			m.mirrorExternalPlayerSlotLocked(int(p.Slot), p.ItemStack)
+		} else if m.closingID > 0 && p.ContainerID == m.closingID {
+			if menuSlot := int(p.Slot); menuSlot >= m.closingStart && menuSlot < m.closingStart+36 {
+				m.inventory.SetSlot(9+menuSlot-m.closingStart, p.ItemStack)
+			}
 		}
 		m.mu.Unlock()
 		m.c.Player().UpdateStateID(p.StateID)
@@ -99,6 +113,9 @@ func NewManager(c bot.Client) *Manager {
 	})
 	c.Bus().On(func(ctx context.Context, p *client.OpenScreen) {
 		m.mu.Lock()
+		// The server handles packets in order, so it has handled the close
+		// before opening another menu.
+		m.closingID = 0
 		m.currentContainerID = p.WindowID
 		m.currentMenuType = p.WindowType
 		m.currentMenuTitle = p.WindowTitle
@@ -158,6 +175,10 @@ func (m *Manager) CurrentMenuTitle() chat.Message {
 func (m *Manager) Close() {
 	m.mu.Lock()
 	id := m.currentContainerID
+	m.closingID = 0
+	if id > 0 && m.container != nil && m.container.SlotCount() >= 36 {
+		m.closingID, m.closingStart = id, m.container.SlotCount()-36
+	}
 	m.resetCurrentContainerLocked()
 	m.mu.Unlock()
 	if id >= 0 {
@@ -168,6 +189,7 @@ func (m *Manager) Close() {
 func (m *Manager) resetCurrentContainerFromLifecycle() {
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	m.closingID = 0
 	m.resetCurrentContainerLocked()
 }
 

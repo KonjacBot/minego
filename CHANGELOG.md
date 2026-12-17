@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.2
+
+- `pkg/game/inventory`: updates for a menu the client closed itself, sent for clicks the server had not handled yet, now still reach the player inventory (window 0). Clicks are not predicted, so the items the last clicks moved used to stay invisible until the next menu opened.
+
 ## v3.0.0
 
 The module path is now `github.com/KonjacBot/minego/v3`; change every import from `/v2` to `/v3`.
