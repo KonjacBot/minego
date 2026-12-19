@@ -63,10 +63,13 @@ func New(c bot.Client, opts ...Option) *Player {
 		//	}
 		//}()
 	})
-	// loadedPending 表示進入新世界(Login、Respawn,包含 proxy 換分流)後還沒回報 PlayerLoaded。
-	// 伺服器在收到之前會忽略玩家的移動、也不送校正,所以每次換世界都要再回報一次,不能只在連線時回報。
-	var loadedPending atomic.Bool
-	loadedPending.Store(true)
+	// loaded 回報 PlayerLoaded:每次進入新世界(Login、Respawn,包含死亡重生、換維度與 proxy 換分流)都要送,
+	// 伺服器在收到之前會忽略玩家的移動、也不送校正,等它自己的逾時(60 tick,卡頓時更久)才放行,
+	// 這段期間的移動與放置都白送,接著座標被拉回進入點。
+	loaded := func(ctx context.Context) {
+		_ = c.WritePacket(ctx, &server.PlayerLoaded{})
+		_ = c.WritePacket(ctx, &server.ClientTickEnd{})
+	}
 
 	c.Bus().OnFrame(func(packetid.ClientboundPacketID, int) {
 		pl.packetsReceived.Add(1)
@@ -91,11 +94,8 @@ func New(c bot.Client, opts ...Option) *Player {
 		pl.UpdateSequence(p.Sequence)
 	})
 
-	c.Bus().On(func(_ context.Context, _ *client.Respawn) {
-		loadedPending.Store(true)
-	})
+	c.Bus().On(func(ctx context.Context, _ *client.Respawn) { loaded(ctx) })
 	c.Bus().On(func(ctx context.Context, p *client.Login) {
-		loadedPending.Store(true)
 		startup()
 		c.WritePacket(ctx, &server.ClientInformation{
 			Location:            "zh_TW",
@@ -109,8 +109,7 @@ func New(c bot.Client, opts ...Option) *Player {
 			ParticleStatus:      0,
 		})
 
-		_ = c.WritePacket(ctx, &server.PlayerLoaded{})
-		_ = c.WritePacket(ctx, &server.ClientTickEnd{})
+		loaded(ctx)
 	})
 	c.Bus().On(func(ctx context.Context, p *client.Ping) {
 		_ = c.WritePacket(ctx, &server.Pong{ID: p.ID})

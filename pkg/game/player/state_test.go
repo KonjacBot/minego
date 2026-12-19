@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"math"
+	"slices"
 	"sync"
 	"testing"
 	"time"
@@ -42,6 +43,18 @@ func TestPlayerPositionAcknowledgesAbsoluteState(t *testing.T) {
 	}
 	if move.X != 12 || move.FeetY != 5 || move.Z != 6 || move.XRot != 43 || move.YRot != 4 {
 		t.Fatalf("absolute acknowledgement = %#v", move)
+	}
+}
+
+func TestRespawnReportsPlayerLoaded(t *testing.T) {
+	// 死亡重生、換維度、proxy 換分流都是 Respawn:沒回報 PlayerLoaded 的話,伺服器到逾時前都不收移動,
+	// 機器人以為飛到了、放置全部沒有 ack,幾秒後被拉回重生點。
+	c := newStateTestClient()
+	p := New(c)
+	c.player = p
+	c.handler.DispatchPacket(context.Background(), &gameclient.Respawn{})
+	if !slices.ContainsFunc(c.writes, func(w server.ServerboundPacket) bool { _, ok := w.(*server.PlayerLoaded); return ok }) {
+		t.Fatalf("packets written after Respawn = %v, want a PlayerLoaded", c.writes)
 	}
 }
 

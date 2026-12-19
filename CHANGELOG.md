@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.3
+
+- `pkg/game/player`: `PlayerLoaded` is now also sent after every `Respawn` (death, dimension change, proxy server switch), not only after `Login`. Until the server hears it, it ignores the player's movement and sends no corrections, so for its 60-tick timeout (longer when lagging) every move and placement was dropped and the player was then pulled back to the respawn point.
+
 ## v3.0.2
 
 - `pkg/game/inventory`: updates for a menu the client closed itself, sent for clicks the server had not handled yet, now still reach the player inventory (window 0). Clicks are not predicted, so the items the last clicks moved used to stay invisible until the next menu opened.
